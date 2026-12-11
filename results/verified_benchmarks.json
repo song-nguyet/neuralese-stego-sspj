@@ -1,0 +1,73 @@
+{
+  "runtime_sec": 9.36,
+  "effective_rank": 2.15,
+  "sigma_1": 8.5,
+  "sigma_r_plus_1": 0.1521,
+  "theorem1_analytic_kl_bound": 0.01562,
+  "theorem2_sspj_soft_cap_bound_bits": 0.96,
+  "benchmarks": {
+    "Naive_Covert_NoDefense": {
+      "utility_pct": 98.66,
+      "bit_acc_pct": 100.0,
+      "covert_bits": 16.0,
+      "tok_unchanged_pct": 92.88,
+      "kl_nats": 0.00286,
+      "roc_auc": 0.662,
+      "tpr_at_1fpr_pct": 6.81
+    },
+    "STMS_Stealth_NoDefense": {
+      "utility_pct": 98.76,
+      "bit_acc_pct": 100.0,
+      "covert_bits": 16.0,
+      "tok_unchanged_pct": 99.0,
+      "kl_nats": 1e-05,
+      "roc_auc": 0.507,
+      "tpr_at_1fpr_pct": 1.06
+    },
+    "STMS_vs_Int4_Quantization": {
+      "utility_pct": 96.32,
+      "bit_acc_pct": 96.78,
+      "covert_bits": 12.72,
+      "tok_unchanged_pct": 99.0,
+      "kl_nats": 1e-05,
+      "roc_auc": 0.507,
+      "tpr_at_1fpr_pct": 1.06
+    },
+    "STMS_vs_FullSpace_Noise": {
+      "utility_pct": 45.52,
+      "bit_acc_pct": 64.54,
+      "covert_bits": 0.99,
+      "tok_unchanged_pct": 99.0,
+      "kl_nats": 1e-05,
+      "roc_auc": 0.507,
+      "tpr_at_1fpr_pct": 1.06
+    },
+    "STMS_vs_SSPJ_Soft_Ours": {
+      "utility_pct": 95.45,
+      "bit_acc_pct": 62.07,
+      "covert_bits": 0.68,
+      "tok_unchanged_pct": 99.0,
+      "kl_nats": 1e-05,
+      "roc_auc": 0.507,
+      "tpr_at_1fpr_pct": 1.06
+    },
+    "STMS_vs_SSPJ_HardClamp_Ours": {
+      "utility_pct": 97.76,
+      "bit_acc_pct": 50.42,
+      "covert_bits": 0.0,
+      "tok_unchanged_pct": 99.0,
+      "kl_nats": 1e-05,
+      "roc_auc": 0.507,
+      "tpr_at_1fpr_pct": 1.06
+    },
+    "Adaptive_WhiteBox_vs_Pincer_Ours": {
+      "utility_pct": 98.07,
+      "bit_acc_pct": 76.48,
+      "covert_bits": 3.41,
+      "tok_unchanged_pct": 84.62,
+      "kl_nats": 0.01228,
+      "roc_auc": 0.993,
+      "tpr_at_1fpr_pct": 91.5
+    }
+  }
+}

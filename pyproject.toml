@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuralese-stego-sspj"
+version = "0.1.0"
+description = "Logit-Metamer Steganography in Hybrid Multi-Agent Neuralese and Spectral-Subspace Projection & Jamming (SSPJ)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "torch>=2.3.0",
+    "transformers>=4.46.0",
+    "datasets>=2.20.0",
+    "accelerate>=0.33.0",
+    "scikit-learn>=1.4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

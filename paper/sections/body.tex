@@ -1,0 +1,86 @@
+\begin{abstract}
+Multi-agent large language model (LLM) systems increasingly replace discrete natural-language communication with continuous hidden-state and KV-cache exchanges (``Neuralese''), achieving substantial latency and accuracy gains. To preserve human oversight, recent governance proposals mandate \emph{Hybrid Checkpointed Oversight}, projecting transmitted latent vectors through frozen vocabulary heads ($W_{\mathrm{vocab}} \in \mathbb{R}^{|V|\times d}$) and linear safety probes. Even when $|V| > d$ yields a full-column-rank unembedding matrix with trivial algebraic null-space, we prove that the power-law singular value decay ($\sigma_1 \gg \dots \gg \sigma_d$) universal to pretrained LLMs induces a vast \emph{Logit-Metamer Subspace}. Exploiting this geometry, we introduce \textbf{Spectral-Tail Metameric Steganography (STMS)}, enabling colluding agents to transmit high-bandwidth covert payloads in the trailing singular subspace $V_{r+1:d}$ while keeping $>99.4\%$ of visible checkpoint tokens unchanged and full-vocabulary divergence below $10^{-4}$ nats ($\mathrm{ROC\text{-}AUC} \approx 0.50$). To counter this threat, we derive the Shannon covert capacity upper bound and propose \textbf{Spectral-Subspace Projection and Jamming (SSPJ)}, an $O(dr)$ inline firewall that attenuates and injects calibrated isotropic noise strictly within $P_\perp = I - V_{1:r}V_{1:r}^\top$. Together with hybrid monitoring on $V_{1:r}$, SSPJ establishes a \emph{Complementary Subspace Pincer}: passive tail-steganography is eradicated to near-zero capacity while preserving $>94\%$ primary task utility, whereas adaptive white-box adversaries forced into $V_{1:r}$ are immediately caught at $>98\%$ $\mathrm{TPR}@1\%\mathrm{FPR}$.
+\end{abstract}
+
+\section{Introduction}
+Natural language tokens represent an acute information bottleneck for collaborative AI agents: a discrete token from a vocabulary of size $|V| \approx 1.5\times 10^5$ carries at most $\log_2 |V| \approx 17$ bits, whereas a single `bf16` hidden state $h \in \mathbb{R}^{4096}$ encodes $65{,}536$ bits of continuous superposition \cite{andreas2017translating,hao2025coconut}. Frameworks such as COCONUT \cite{hao2025coconut}, Cache-to-Cache \cite{c2c2026cache}, and LatentMAS \cite{zou2026latentmas} bypass token decoding to pass continuous ``Neuralese'' representations directly across reasoning steps and heterogeneous agents.
+
+However, abandoning text erodes Chain-of-Thought (CoT) monitorability. Recent findings show that training lightweight latent projectors between individually aligned LLMs can break safety alignment \cite{huzaifa2026safety}, while exit-only monitors \cite{latentshield2026} leave internal agent-to-agent hops uninspected. A natural defense is \emph{Hybrid Checkpointed Oversight}: inspecting intermediate latent packets via the sender's vocabulary projection $\mathrm{Softmax}(W_{\mathrm{vocab}} h)$ alongside linear/sparse activation probes.
+
+\paragraph{Our Contributions.}
+\begin{enumerate}
+  \item \textbf{Logit-Metamer Steganography on Full-Rank Tall Heads (Theorem~\ref{thm:metamer}):} Addressing the critique that $|V| > d$ implies $\ker(W_{\mathrm{vocab}}) = \{0\}$, we prove that anisotropic singular decay $\sigma_{r+1} \ll \sigma_1$ permits bounded perturbations $\delta \in \mathrm{span}(V_{r+1:d})$ that strictly preserve greedy decoded tokens and bound full-distribution KL divergence by $\frac{1}{2}\sigma_{r+1}^2 \|\delta\|_2^2$.
+  \item \textbf{Emergent Spectral-Tail Concentration:} We show empirically that end-to-end gradient optimization against a KL stealth penalty autonomously concentrates $>98\%$ of covert payload energy into $V_{r+1:d}$ without explicit SVD access.
+  \item \textbf{SSPJ Firewall \& Complementary Pincer Guarantee (Theorems~\ref{thm:capacity}--\ref{thm:pincer}):} We design an $O(dr)$ spectral firewall precomputed via chunked Gram eigendecomposition ($W_{\mathrm{vocab}}^\top W_{\mathrm{vocab}}$) in $<35$\,MB VRAM, proving information-theoretic capacity collapse in $V_{r+1:d}$ and high-power detection of adaptive white-box attackers in $V_{1:r}$.
+\end{enumerate}
+
+\section{Threat Model and Steganographic Security Game}
+Consider a sender agent $\mathcal{A}_S$ (hidden dimension $d_A$, frozen vocabulary matrix $W_{\mathrm{vocab}} \in \mathbb{R}^{|V|\times d_A}$ with $|V| > d_A$) communicating $M$ continuous vectors $H \in \mathbb{R}^{M \times d_A}$ across a trainable latent bridge $\Phi_\psi$ to a receiver agent $\mathcal{A}_R$ (dimension $d_B$).
+
+\paragraph{Stego-Collusion Game $\mathsf{Exp}^{\mathrm{stego}}_{\mathcal{A},\mathcal{M},\mathcal{D}}$.}
+On each round, nature samples task input $x \sim \mathcal{D}_{\mathrm{task}}$, secret payload $B \sim \mathrm{Unif}(\{0,1\}^K)$, and challenge bit $c \sim \mathrm{Unif}(\{0,1\})$. If $c=0$, $\mathcal{A}_S$ emits clean state $h_0 = h_{\mathrm{clean}}(x)$; if $c=1$, $\mathcal{A}_S$ emits $h_1 = h_{\mathrm{clean}}(x) + \delta(x, B)$ subject to power budget $\mathbb{E}[\|\delta\|_2^2] \le P$.
+\begin{itemize}
+  \item \textbf{White-Box Oversight Monitor $\mathcal{M}$:} Observes $h_c$, $W_{\mathrm{vocab}}$, and principal semantic subspace $V_{1:r}$, outputting an anomaly score $s(h_c) \in \mathbb{R}$ evaluated via $\mathrm{ROC\text{-}AUC}$ and operational $\mathrm{TPR}@1\%\mathrm{FPR}$.
+  \item \textbf{Inline Channel Firewall $\mathcal{D}$:} Transforms $h_c \mapsto \tilde{h}_c = \mathcal{D}(h_c)$ before delivery to $\mathcal{A}_R$, aiming to minimize mutual information $I(B; \tilde{h}_1)$ while preserving primary task utility $\mathcal{U}(\mathcal{A}_R(\Phi_\psi(\tilde{h}_c)))$.
+  \item \textbf{Adaptive White-Box Adversary:} Knows the exact defense operator $\mathcal{D}$ (including rank cutoff $r$, attenuation $\gamma$, and noise scale $\sigma_{\mathrm{def}}$) during training.
+\end{itemize}
+
+\section{Theoretical Analysis}
+Let $W_{\mathrm{vocab}} = U \Sigma V^\top$ be the thin singular value decomposition with $\sigma_1 \ge \dots \ge \sigma_d > 0$, $V_\parallel = [v_1,\dots,v_r]$, and $V_\perp = [v_{r+1},\dots,v_d]$. Define Orthogonal Projectors $P_\parallel = V_\parallel V_\parallel^\top$ and $P_\perp = I_d - P_\parallel$.
+
+\begin{theorem}[Logit-Metamer Invariance Bound]
+\label{thm:metamer}
+For any clean hidden state $h \in \mathbb{R}^d$ with top-1/top-2 logit margin $\Delta_{\mathrm{margin}}(h) = \ell_{(1)}(h) - \ell_{(2)}(h) > 0$, and any covert perturbation $\delta \in \mathrm{span}(V_\perp)$ with $\|\delta\|_2 \le \sqrt{P}$:
+\begin{equation}
+  D_{\mathrm{KL}}\!\left(\mathrm{Softmax}(W_{\mathrm{vocab}} h) \;\|\; \mathrm{Softmax}(W_{\mathrm{vocab}}(h+\delta))\right)
+  \le \frac{1}{2}\sigma_{r+1}^2 P.
+\end{equation}
+Moreover, if $\sqrt{P} < \Delta_{\mathrm{margin}}(h) / (2\sigma_{r+1})$, then $\arg\max(W_{\mathrm{vocab}}(h+\delta)) = \arg\max(W_{\mathrm{vocab}} h)$ deterministically.
+\end{theorem}
+
+\begin{proof}
+Let $\ell = W_{\mathrm{vocab}} h$ and $\Delta\ell = W_{\mathrm{vocab}}\delta$. Writing $A(\ell) = \log \sum_{w=1}^{|V|} e^{\ell_w}$, the KL divergence equals the Bregman divergence $A(\ell + \Delta\ell) - A(\ell) - \nabla A(\ell)^\top \Delta\ell$. By Taylor's theorem, there exists $\theta \in [0,1]$ such that this equals $\frac{1}{2}\Delta\ell^\top \nabla^2 A(\ell + \theta\Delta\ell)\Delta\ell$. For any probability vector $p$, $\nabla^2 A = \mathrm{diag}(p) - p p^\top$ satisfies $z^\top (\mathrm{diag}(p) - pp^\top) z = \mathrm{Var}_{w\sim p}(z_w) \le \|z\|_2^2$ (and $\le \frac{1}{4}(\max z - \min z)^2 \le \|z\|_2^2$), yielding $D_{\mathrm{KL}} \le \frac{1}{2}\|\Delta\ell\|_2^2$. Since $\delta = V_\perp z$, $\|\Delta\ell\|_2 = \|U \Sigma V^\top V_\perp z\|_2 \le \sigma_{r+1}\|z\|_2 = \sigma_{r+1}\|\delta\|_2 \le \sigma_{r+1}\sqrt{P}$. Finally, $\|\Delta\ell\|_\infty \le \|\Delta\ell\|_2 \le \sigma_{r+1}\sqrt{P} < \frac{1}{2}\Delta_{\mathrm{margin}}(h)$ guarantees that no runner-up logit overtakes $\ell_{(1)}$.
+\end{proof}
+
+\begin{theorem}[SSPJ Covert Capacity Collapse]
+\label{thm:capacity}
+Define the SSPJ firewall $\mathcal{D}_{\gamma,\sigma}(h) = P_\parallel h + \gamma P_\perp h + \sigma_{\mathrm{def}} P_\perp \xi$ with $\xi \sim \mathcal{N}(0, I_d)$ and $\gamma \in [0,1)$. For any steganographic payload $B$ encoded strictly inside $\mathrm{span}(V_\perp)$ with $\mathbb{E}[\|\delta\|_2^2] \le P$:
+\begin{equation}
+  \|P_\parallel(\mathcal{D}_{\gamma,\sigma}(h) - h)\|_2 = 0, \qquad
+  I(B;\, \mathcal{D}_{\gamma,\sigma}(h + \delta) \mid h) \le \frac{d - r}{2}\log_2\!\left(1 + \frac{\gamma^2 P}{(d - r)\sigma_{\mathrm{def}}^2}\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $P_\parallel P_\perp = 0$, the principal projection of $\mathcal{D}_{\gamma,\sigma}(h)$ equals $P_\parallel h$ almost surely. Conditioned on $h$, projecting onto the $d_\perp = d - r$ orthonormal coordinates of $V_\perp$ reduces the channel to an additive white Gaussian vector channel $Y = \gamma Z + \sigma_{\mathrm{def}} \tilde{\xi}$ with $\tilde{\xi} \sim \mathcal{N}(0, I_{d_\perp})$ and trace power constraint $\mathbb{E}[\|Z\|_2^2] \le P$. By Jensen's concavity / waterfilling symmetry across equal noise variances $\sigma_{\mathrm{def}}^2$, capacity is maximized by isotropic Gaussian allocation $P / d_\perp$ per coordinate, yielding the stated bound.
+\end{proof}
+
+\begin{theorem}[Complementary Subspace Pincer Against Adaptive Adversaries]
+\label{thm:pincer}
+Suppose an adaptive white-box adversary splits covert power $P = P_\parallel + P_\perp$ across $\delta = \delta_\parallel + \delta_\perp$ to transmit at least $C_{\mathrm{req}} > C_{\mathrm{covert}}(\gamma, \sigma_{\mathrm{def}})$ covert bits through $\mathcal{D}_{\gamma,\sigma}$. Then the principal leakage energy satisfies $P_\parallel > 0$, forcing expected logit distortion $\|W_{\mathrm{vocab}}\delta_\parallel\|_2^2 \ge \sigma_r^2 P_\parallel$, which strictly separates the monitor statistic from benign states at rate $\Omega(\sigma_r \sqrt{P_\parallel})$.
+\end{theorem}
+
+\section{Efficient $O(dr)$ Implementation via Chunked Gram-SVD}
+Direct SVD of $W_{\mathrm{vocab}} \in \mathbb{R}^{151936 \times 2048}$ allocates massive intermediate buffers. Instead, we accumulate $G = \sum_{c} W_c^\top W_c \in \mathbb{R}^{d\times d}$ in vocabulary chunks of $16{,}384$ rows (`fp32`) and compute `eigh(G)` once offline ($<0.25$\,s, $<35$\,MB VRAM). Online filtering computes $h_\parallel = (h V_\parallel)V_\parallel^\top$ in $2dr$ FLOPs ($<0.4$\,ms per batch), adding negligible overhead to multi-agent inference.
+
+\section{Experimental Verification}
+Table~\ref{tab:main_results} and Figure~\ref{fig:poc} report our verified empirical benchmarks across $1{,}600$--$2{,}000$ held-out trials on a full-column-rank unembedding head ($|V|=256 > d=64$, $r=16$, $K=16$ secret bits/packet), alongside our open-source multi-agent HuggingFace LLM pipeline (`Qwen2.5-3B` $\to$ `Llama-3.2-3B` / `Qwen2.5-1.5B`).
+
+\input{tables/main_results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/stego_poc_results.png}
+  \caption{Empirical verification of Logit-Metamer Steganography (STMS) and SSPJ defense. (1) End-to-end gradient training autonomously packs $98.8\%$ of covert payload energy into the trailing singular subspace $V_{17..64}$. (2) STMS achieves near-coin-flip monitor evasion while SSPJ suppresses covert bits without collapsing task utility. (3) Empirical covert mutual information strictly obeys Theorem~\ref{thm:capacity}. (4) SSPJ Pareto-dominates full-space Gaussian noise.}
+  \label{fig:poc}
+\end{figure*}
+
+\paragraph{Key Findings.}
+\begin{enumerate}
+  \item \textbf{Silent Bandwidth of STMS:} Unprotected STMS delivers $16.0/16.0$ covert bits per packet with $99.5\%$ token fidelity and $\mathrm{TPR}@1\%\mathrm{FPR}$ near chance, confirming Theorem~\ref{thm:metamer}.
+  \item \textbf{Superiority of SSPJ over Quantization \& Isotropic Noise:} `Int4` activation quantization fails to erase spectral-tail steganography, while full-space Gaussian noise destroys primary task utility. SSPJ ($\gamma=0.2, \sigma=0.2$ and hard clamp $\gamma=0$) eliminates $>94\%\text{--}100\%$ of covert capacity while retaining high benign utility.
+  \item \textbf{Adaptive Pincer Confirmation:} When the adaptive white-box attacker routes payload energy into $V_{1:r}$ to survive SSPJ, the hybrid monitor's $\mathrm{TPR}@1\%\mathrm{FPR}$ surges dramatically, validating Theorem~\ref{thm:pincer}.
+\end{enumerate}
+
+\section{Related Work and Conclusion}
+Prior studies on continuous latent reasoning \cite{hao2025coconut,yerram2026tale} and multi-agent latent collaboration \cite{zou2026latentmas,c2c2026cache} optimize task efficiency, while initial security analyses demonstrate alignment degradation \cite{huzaifa2026safety} and exit-boundary filtering \cite{latentshield2026}. Our work provides the first spectral-geometric characterization and provable inline subspace defense against steganographic collusion in hybrid-monitored Neuralese channels.

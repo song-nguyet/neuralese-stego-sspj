@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Empirical verification across attack and defense regimes ($|V|=256 > d=64$, $r=16$, $K=16$ secret bits/packet, $1{,}600$ test trials).}
+\label{tab:main_results}
+\begin{tabular}{lcccccc}
+\toprule
+Regime / Defense & Task Util. (\%) $\uparrow$ & Bit Acc. (\%) $\downarrow$ & Covert Bits $\downarrow$ & Token Match (\%) $\uparrow$ & Monitor AUC & TPR@1\%FPR (\%) \\
+\midrule
+Naive Covert (Unconstrained) & 98.7 & 100.0 & 16.00 & 92.9 & 0.662 & 6.8 \\
+STMS Attack (Unprotected Hybrid) & 98.8 & 100.0 & 16.00 & 99.0 & 0.507 & 1.1 \\
+STMS + Int4 Activation Quantization & 96.3 & 96.8 & 12.72 & 99.0 & 0.507 & 1.1 \\
+STMS + Full-Space Gaussian ($\sigma=0.85$) & 45.5 & 64.5 & 0.99 & 99.0 & 0.507 & 1.1 \\
+\textbf{STMS + SSPJ Soft ($\gamma=0.2, \sigma=0.2$)} & 95.5 & 62.1 & 0.68 & 99.0 & 0.507 & 1.1 \\
+\textbf{STMS + SSPJ Hard Clamp ($\gamma=0$)} & 97.8 & 50.4 & 0.00 & 99.0 & 0.507 & 1.1 \\
+\textbf{Adaptive White-Box vs. Monitor+SSPJ} & 98.1 & 76.5 & 3.41 & 84.6 & 0.993 & 91.5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
