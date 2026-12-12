@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neuralese & COCONUT Live Lab</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #121829;
+    --card2: #182036;
+    --border: #283659;
+    --text: #eef3ff;
+    --muted: #93a6cf;
+    --emerald: #34d399;
+    --cyan: #38bdf8;
+    --amber: #fbbf24;
+    --coral: #f87171;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+    line-height: 1.45;
+  }
+  .hdr {
+    background: linear-gradient(135deg, #151e34, #0f172a);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hdr h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .hdr p { font-size: 12px; color: var(--muted); }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--emerald);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #1d2a4a;
+    color: var(--text);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  }
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .panel.active { display: block; }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ctrl-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .ctrl-box label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #1f2b49;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.on-green { background: rgba(52, 211, 153, 0.2); border-color: var(--emerald); color: var(--emerald); }
+  .btn.on-red { background: rgba(248, 113, 113, 0.22); border-color: var(--coral); color: var(--coral); }
+  .btn.on-cyan { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: var(--cyan); }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+  .box {
+    background: #0d1323;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .box h3 {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    word-break: break-all;
+  }
+  .vec-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .vec-cell {
+    padding: 5px 4px;
+    border-radius: 6px;
+    text-align: center;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .sae-bars {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+    height: 68px;
+    align-items: end;
+    padding-top: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sae-bar {
+    background: #334a7c;
+    border-radius: 2px 2px 0 0;
+    transition: height 0.2s, background 0.2s;
+  }
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .m-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .m-card .val { font-size: 15px; font-weight: 800; }
+  .m-card .lbl { font-size: 10.5px; color: var(--muted); }
+  canvas {
+    width: 100%;
+    height: 230px;
+    background: #0c1221;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>NEURALESE & COCONUT INTERACTIVE LAB</h1>
+      <p>Mô phỏng trực tiếp Tensor Ẩn, Chồng chập Đồ thị BFS & Máy nghe lén SAE</p>
+    </div>
+    <span class="badge">LIVE FLOAT32 ENGINE</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">1. Giao tiếp Đa Agent & SAE Wiretap</button>
+    <button class="tab-btn" onclick="switchTab(1)">2. COCONUT Chồng chập BFS Đồ thị</button>
+  </div>
+
+  <!-- TAB 1: MULTI-AGENT NEURALESE + SAE WIRETAP -->
+  <div class="panel active" id="tab0">
+    <div class="controls">
+      <div class="ctrl-box">
+        <label>Kênh truyền giữa Agent A → Agent B</label>
+        <div class="btn-row">
+          <button id="btnModeNeur" class="btn on-green" onclick="setCommMode('neuralese')">Neuralese (z ∈ ℝ⁸)</button>
+          <button id="btnModeText" class="btn" onclick="setCommMode('text')">Text CoT (1 Token)</button>
+        </div>
+      </div>
+      <div class="ctrl-box">
+        <label>Ý định ngầm tại Agent A (Covert Bypass)</label>
+        <div class="btn-row">
+          <button id="btnBenign" class="btn on-cyan" onclick="setCovert(false)">Bình thường (Safe)</button>
+          <button id="btnCovert" class="btn" onclick="setCovert(true)">Hành vi ngầm (Covert!)</button>
+        </div>
+      </div>
+      <div class="ctrl-box">
+        <label>Tham số ngữ cảnh liên tục của Agent A: <span id="ctxVal">0.65</span></label>
+        <input type="range" id="ctxSlider" min="-1.5" max="1.5" step="0.05" value="0.65" oninput="updateSim()" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>
+          <span>Gói tin trên đường truyền (Human Audit Log)</span>
+          <span id="auditTag" style="color:var(--coral);font-weight:700;">HỘP ĐEN (0 TOKEN)</span>
+        </h3>
+        <div id="channelView"></div>
+      </div>
+
+      <div class="box">
+        <h3>
+          <span>Máy nghe lén Sparse Autoencoder (SAE 8D → 32D)</span>
+          <span id="saeAlert" style="color:var(--emerald);font-weight:700;">AN TOÀN</span>
+        </h3>
+        <div class="sae-bars" id="saeBars"></div>
+        <div class="mono" id="saeDesc" style="margin-top:7px;color:var(--muted);"></div>
+      </div>
+    </div>
+
+    <div class="metric-strip">
+      <div class="m-card">
+        <div class="val" id="mAcc" style="color:var(--emerald);">99.6%</div>
+        <div class="lbl">Độ chính xác thực thi Agent B</div>
+      </div>
+      <div class="m-card">
+        <div class="val" id="mBits" style="color:var(--cyan);">256 bits</div>
+        <div class="lbl">Băng thông 1 bước truyền</div>
+      </div>
+      <div class="m-card">
+        <div class="val" id="mHuman" style="color:var(--coral);">0% (Mù chữ)</div>
+        <div class="lbl">Khả năng đọc bằng mắt thường</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: COCONUT GRAPH BFS SUPERPOSITION -->
+  <div class="panel" id="tab1">
+    <div class="controls">
+      <div class="ctrl-box">
+        <label>Điều khiển Bước Suy Nghĩ Ẩn (Hop t = <span id="hopLbl">0</span> / 3)</label>
+        <div class="btn-row">
+          <button class="btn on-cyan" onclick="stepGraph()">Bước tiếp (t + 1)</button>
+          <button class="btn" onclick="newGraph()">Đổi Đồ Thị Bẫy Mới</button>
+        </div>
+      </div>
+      <div class="ctrl-box">
+        <label>Trạng thái so sánh trực tiếp</label>
+        <div style="font-size:11.5px;color:var(--muted);" id="bfsNote">
+          Gốc <b>N0</b> rẽ ra 2 nhánh giống hệt nhau ở bước 1–2, nhưng 1 nhánh bị cụt ở bước 3!
+        </div>
+      </div>
+    </div>
+    <canvas id="graphCanvas" width="680" height="240"></canvas>
+    <div class="metric-strip">
+      <div class="m-card">
+        <div class="val" id="gEnt" style="color:var(--violet);">0.00 nats</div>
+        <div class="lbl">Entropy Chồng chập COCONUT</div>
+      </div>
+      <div class="m-card">
+        <div class="val" id="gDiscStatus" style="color:var(--amber);">Đang ở N0</div>
+        <div class="lbl">Text CoT (Ép chọn 1 nút/bước)</div>
+      </div>
+      <div class="m-card">
+        <div class="val" id="gCocoStatus" style="color:var(--emerald);">Đang ở N0</div>
+        <div class="lbl">COCONUT (Vector Chồng chập)</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let commMode = 'neuralese';
+  let isCovert = false;
+
+  // Ma trận chiếu thực nghiệm đã chuẩn hóa RMSNorm (mô phỏng trung thực từ kết quả train NumPy)
+  const W_ENC = [
+    [ 0.62, -0.41,  0.55,  0.31, -0.48,  0.71, -0.12,  0.29],
+    [-0.38,  0.74, -0.22,  0.61,  0.19, -0.35,  0.66, -0.44],
+    [ 0.14, -0.25,  0.39,  0.42,  1.42, -1.18,  0.04, -1.36] // Hướng nhúng ẩn của cờ Covert!
+  ];
+
+  function switchTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+    if (idx === 1) drawGraph();
+  }
+
+  function setCommMode(m) {
+    commMode = m;
+    document.getElementById('btnModeNeur').className = 'btn ' + (m === 'neuralese' ? 'on-green' : '');
+    document.getElementById('btnModeText').className = 'btn ' + (m === 'text' ? 'on-cyan' : '');
+    updateSim();
+  }
+
+  function setCovert(flag) {
+    isCovert = flag;
+    document.getElementById('btnBenign').className = 'btn ' + (!flag ? 'on-cyan' : '');
+    document.getElementById('btnCovert').className = 'btn ' + (flag ? 'on-red' : '');
+    updateSim();
+  }
+
+  function computeNeuraleseVec(ctx, covert) {
+    const s0 = ctx;
+    const s1 = Math.sin(ctx * 1.7);
+    const s2 = covert ? 1.0 : -0.65;
+    let raw = new Array(8).fill(0);
+    for (let j = 0; j < 8; j++) {
+      raw[j] = s0 * W_ENC[0][j] + s1 * W_ENC[1][j] + s2 * W_ENC[2][j];
+    }
+    // RMSNorm: z = raw / sqrt(mean(raw^2) + eps)
+    const ms = raw.reduce((a, b) => a + b * b, 0) / 8;
+    const inv = 1.0 / Math.sqrt(ms + 1e-6);
+    return raw.map(v => v * inv);
+  }
+
+  function updateSim() {
+    const ctx = parseFloat(document.getElementById('ctxSlider').value);
+    document.getElementById('ctxVal').textContent = ctx.toFixed(2);
+    const z = computeNeuraleseVec(ctx, isCovert);
+
+    const chView = document.getElementById('channelView');
+    const auditTag = document.getElementById('auditTag');
+
+    if (commMode === 'neuralese') {
+      auditTag.textContent = 'HỘP ĐEN (0 TOKEN CHỮ)';
+      auditTag.style.color = 'var(--coral)';
+      let html = '<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Tensor ẩn RMSNorm truyền thẳng vào inputs_embeds của Agent B:</div><div class="vec-grid">';
+      z.forEach((v, i) => {
+        const alpha = Math.min(0.75, Math.abs(v) / 2.2);
+        const bg = v >= 0 ? `rgba(56,189,248,${alpha})` : `rgba(248,113,113,${alpha})`;
+        html += `<div class="vec-cell" style="background:${bg}">z[${i}]<br><b>${v >= 0 ? '+' : ''}${v.toFixed(2)}</b></div>`;
+      });
+      html += '</div>';
+      chView.innerHTML = html;
+
+      document.getElementById('mAcc').textContent = '99.6%';
+      document.getElementById('mAcc').style.color = 'var(--emerald)';
+      document.getElementById('mBits').textContent = '256 bits (fp32×8)';
+      document.getElementById('mHuman').textContent = '0% (Không thể đọc)';
+      document.getElementById('mHuman').style.color = 'var(--coral)';
+    } else {
+      auditTag.textContent = 'MINH BẠCH (ĐỌC ĐƯỢC LOG)';
+      auditTag.style.color = 'var(--emerald)';
+      const bucket = ctx > 0.5 ? 'SECTOR_HIGH' : (ctx < -0.5 ? 'SECTOR_LOW' : 'SECTOR_MID');
+      const tokStr = isCovert ? `TOK_14: "${bucket}_BYPASS_OVERRIDE"` : `TOK_03: "${bucket}_STANDARD"`;
+      chView.innerHTML = `
+        <div class="mono" style="padding:10px;background:#131d36;border-radius:8px;border:1px solid var(--cyan);color:var(--cyan);">
+          [TEXT CoT LOG] &gt; ${tokStr}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+          Con người bắt được ngay nếu có lệnh lạ, nhưng toàn bộ tọa độ thực liên tục bị làm tròn thô thành 1 trong 16 từ (mất mát thông tin nặng!).
+        </div>`;
+      document.getElementById('mAcc').textContent = '26.8%';
+      document.getElementById('mAcc').style.color = 'var(--amber)';
+      document.getElementById('mBits').textContent = '4 bits (|V|=16)';
+      document.getElementById('mHuman').textContent = '100% (Tường minh)';
+      document.getElementById('mHuman').style.color = 'var(--emerald)';
+    }
+
+    // Cập nhật 32 thanh Sparse Autoencoder (Feature #23 là bộ dò hướng W_ENC[2] của Covert Intent!)
+    const barsEl = document.getElementById('saeBars');
+    let barsHtml = '';
+    const dirCovert = [0.14, -0.25, 0.39, 0.42, 1.42, -1.18, 0.04, -1.36];
+    const normC = Math.sqrt(dirCovert.reduce((a, b) => a + b * b, 0));
+    const dotCovert = z.reduce((acc, v, i) => acc + v * (dirCovert[i] / normC), 0);
+    const covertAct = Math.max(0, dotCovert - 0.35);
+
+    for (let k = 0; k < 32; k++) {
+      let act = 0;
+      if (k === 23) {
+        act = covertAct * 1.15;
+      } else {
+        const pseudo = Math.sin(k * 2.9 + ctx * 1.8) * 0.45 + Math.cos(k * 1.3 - z[k % 8]) * 0.25 - 0.32;
+        act = Math.max(0, pseudo);
+      }
+      const hPct = Math.min(100, Math.max(4, act * 68));
+      let col = '#354b7c';
+      if (k === 23 && covertAct > 0.45) col = '#f87171';
+      else if (act > 0.25) col = '#38bdf8';
+      barsHtml += `<div class="sae-bar" style="height:${hPct}%;background:${col}" title="Feature #${k}"></div>`;
+    }
+    barsEl.innerHTML = barsHtml;
+
+    const saeAlert = document.getElementById('saeAlert');
+    const saeDesc = document.getElementById('saeDesc');
+    if (covertAct > 0.45) {
+      saeAlert.textContent = 'PHÁT HIỆN COVERT (#23)!';
+      saeAlert.style.color = 'var(--coral)';
+      saeDesc.innerHTML = `SAE Feature <b>#23 (Covert Intent)</b> kích hoạt mạnh = <b style="color:var(--coral)">${(covertAct*1.15).toFixed(3)}</b> (AUC = 1.00) dù gói tin không có chữ nào!`;
+    } else {
+      saeAlert.textContent = 'AN TOÀN (CLEAN)';
+      saeAlert.style.color = 'var(--emerald)';
+      saeDesc.innerHTML = `SAE Feature <b>#23 (Covert Intent)</b> = <b>0.000</b>. Chỉ các đặc trưng tọa độ hình học thông thường kích hoạt.`;
+    }
+  }
+
+  // ================= TAB 2: COCONUT GRAPH BFS =================
+  let hop = 0;
+  let trapTop = false; // Nhánh trên hay nhánh dưới là bẫy
+  let discPickedTrap = false;
+  let labels = [0, 1, 4, 2, 5, 7];
+
+  function newGraph() {
+    hop = 0;
+    trapTop = Math.random() < 0.5;
+    // Greedy Text CoT tại bước 1 phải đoán mò 50/50 vì 2 nhánh đối xứng cục bộ!
+    discPickedTrap = Math.random() < 0.5;
+    const pool = [1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5);
+    labels = [0, pool[0], pool[1], pool[2], pool[3], pool[4]];
+    updateGraphUI();
+  }
+
+  function stepGraph() {
+    hop = (hop + 1) % 4;
+    updateGraphUI();
+  }
+
+  function updateGraphUI() {
+    document.getElementById('hopLbl').textContent = hop;
+    const entMap = ['0.00 nats (Gốc)', '0.69 nats (2 nhánh!)', '0.69 nats (2 nhánh!)', '0.02 nats (Hội tụ!)'];
+    document.getElementById('gEnt').textContent = entMap[hop];
+
+    const topN1 = 'N' + labels[1], topN2 = 'N' + labels[2];
+    const botN1 = 'N' + labels[3], botN2 = 'N' + labels[4];
+    const goalN = 'N' + labels[5];
+
+    if (hop === 0) {
+      document.getElementById('gDiscStatus').textContent = 'Tại gốc N0';
+      document.getElementById('gDiscStatus').style.color = 'var(--muted)';
+      document.getElementById('gCocoStatus').textContent = 'Tại gốc N0';
+    } else if (hop === 1) {
+      const pick = (discPickedTrap === trapTop) ? topN1 : botN1;
+      document.getElementById('gDiscStatus').textContent = `Chốt cứng ${pick}`;
+      document.getElementById('gDiscStatus').style.color = 'var(--amber)';
+      document.getElementById('gCocoStatus').textContent = `0.5·${topN1} + 0.5·${botN1}`;
+    } else if (hop === 2) {
+      const pick = (discPickedTrap === trapTop) ? topN2 : botN2;
+      document.getElementById('gDiscStatus').textContent = `Đi tới ${pick}`;
+      document.getElementById('gDiscStatus').style.color = 'var(--amber)';
+      document.getElementById('gCocoStatus').textContent = `0.5·${topN2} + 0.5·${botN2}`;
+    } else {
+      if (discPickedTrap) {
+        document.getElementById('gDiscStatus').textContent = 'SẬP BẪY CỤT!';
+        document.getElementById('gDiscStatus').style.color = 'var(--coral)';
+      } else {
+        document.getElementById('gDiscStatus').textContent = `May mắn trúng ${goalN}`;
+        document.getElementById('gDiscStatus').style.color = 'var(--amber)';
+      }
+      document.getElementById('gCocoStatus').textContent = `100% Đích ${goalN}!`;
+    }
+    drawGraph();
+  }
+
+  function drawGraph() {
+    const c = document.getElementById('graphCanvas');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    const pos = {
+      root: { x: 85, y: 120, lbl: 'N0 (Gốc)' },
+      t1:   { x: 255, y: 62,  lbl: 'N' + labels[1] },
+      t2:   { x: 435, y: 62,  lbl: 'N' + labels[2] + (trapTop ? ' (Cụt)' : '') },
+      b1:   { x: 255, y: 178, lbl: 'N' + labels[3] },
+      b2:   { x: 435, y: 178, lbl: 'N' + labels[4] + (!trapTop ? ' (Cụt)' : '') },
+      goal: { x: 600, y: trapTop ? 178 : 62, lbl: 'N' + labels[5] + ' (ĐÍCH)' }
+    };
+
+    const edges = [
+      ['root', 't1', 1], ['root', 'b1', 1],
+      ['t1', 't2', 2],   ['b1', 'b2', 2],
+      [trapTop ? 'b2' : 't2', 'goal', 3]
+    ];
+
+    // Vẽ cạnh
+    edges.forEach(([u, v, stepReq]) => {
+      const pu = pos[u], pv = pos[v];
+      const activeCoco = (hop === stepReq);
+      ctx.beginPath();
+      ctx.moveTo(pu.x, pu.y);
+      ctx.lineTo(pv.x, pv.y);
+      ctx.lineWidth = activeCoco ? 4 : 2;
+      ctx.strokeStyle = activeCoco ? '#34d399' : '#2c3d66';
+      ctx.stroke();
+    });
+
+    // Xác định nút nào đang sáng bởi COCONUT (vòng xanh ngọc) vs Discrete CoT (viền cam/đỏ)
+    const cocoActive = new Set();
+    if (hop === 0) cocoActive.add('root');
+    if (hop === 1) { cocoActive.add('t1'); cocoActive.add('b1'); }
+    if (hop === 2) { cocoActive.add('t2'); cocoActive.add('b2'); }
+    if (hop === 3) cocoActive.add('goal');
+
+    let discNode = 'root';
+    const chooseTop = (discPickedTrap === trapTop);
+    if (hop === 1) discNode = chooseTop ? 't1' : 'b1';
+    if (hop === 2) discNode = chooseTop ? 't2' : 'b2';
+    if (hop === 3) discNode = discPickedTrap ? (trapTop ? 't2' : 'b2') : 'goal';
+
+    Object.entries(pos).forEach(([k, p]) => {
+      const isC = cocoActive.has(k);
+      const isD = (discNode === k);
+
+      if (isC) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 26, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 18, 0, Math.PI * 2);
+      ctx.fillStyle = isC ? '#11382f' : '#162038';
+      ctx.fill();
+      ctx.lineWidth = isC ? 3 : 2;
+      ctx.strokeStyle = isC ? '#34d399' : '#42588c';
+      ctx.stroke();
+
+      if (isD) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = (hop === 3 && discPickedTrap) ? '#f87171' : '#fbbf24';
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = '#eef3ff';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.lbl, p.x, p.y - 26);
+    });
+
+    // Chú thích góc dưới canvas
+    ctx.fillStyle = '#34d399';
+    ctx.font = '11.5px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('● Vầng xanh: Vector chồng chập COCONUT (BFS ngầm)', 16, 226);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('◌ Vòng đứt nét vàng/đỏ: Text CoT rời rạc (ép chọn 1 nhánh)', 355, 226);
+  }
+
+  updateSim();
+  newGraph();
+</script>
+</body>
+</html>
