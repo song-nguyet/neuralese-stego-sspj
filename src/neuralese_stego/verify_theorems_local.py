@@ -25,6 +25,8 @@ from .defenses import (
     quantization_defense_numpy,
     compute_roc_auc_and_tpr_at_fpr,
 )
+from .kv_cache_stego import run_multilayer_kv_stego_benchmark
+from .adaptive_rank_sspj import run_adaptive_rank_benchmark
 
 
 def softmax(x: np.ndarray) -> np.ndarray:
@@ -231,8 +233,11 @@ def run_complete_verification(repo_root: str):
 
     theo1_kl_bound = theorem1_kl_upper_bound(basis.sigma_tail_max, 1.35)
     theo2_cap_soft = theorem2_covert_capacity_bound(d - r_sem, 1.35, 0.20, 0.20)
+    kv_v02 = run_multilayer_kv_stego_benchmark()
+    adaptive_v02 = run_adaptive_rank_benchmark()
 
     results = {
+        "version": "0.2.0",
         "runtime_sec": round(time.time() - t0, 2),
         "effective_rank": round(basis.effective_rank, 2),
         "sigma_1": round(float(basis.singular_values[0]), 4),
@@ -240,6 +245,8 @@ def run_complete_verification(repo_root: str):
         "theorem1_analytic_kl_bound": round(theo1_kl_bound, 5),
         "theorem2_sspj_soft_cap_bound_bits": round(theo2_cap_soft, 3),
         "benchmarks": rows,
+        "v02_multilayer_kv_stego": kv_v02,
+        "v02_entropy_adaptive_sspj": adaptive_v02,
     }
 
     res_dir = os.path.join(repo_root, "results")
@@ -283,6 +290,34 @@ def run_complete_verification(repo_root: str):
     ]
     with open(os.path.join(tex_dir, "main_results.tex"), "w") as f:
         f.write("\n".join(lines) + "\n")
+
+    kv_e = kv_v02["ExitOnly_SSPJ_On_KVCache"]
+    kv_s = kv_v02["LayerSSPJ_Soft_Ours"]
+    kv_h = kv_v02["LayerSSPJ_Hard_Ours"]
+    ad_f = adaptive_v02["Fixed_SSPJ_r11"]
+    ad_a = adaptive_v02["Entropy_Adaptive_SSPJ_Ours"]
+
+    v02_tex = [
+        "\\begin{table*}[t]",
+        "\\centering",
+        "\\caption{Multi-layer KV-Cache steganography ($L=3$ shared layers, $K=24$ bits) and Entropy-Adaptive Rank SSPJ evaluation (v0.2.0).}",
+        "\\label{tab:v02_kv_adaptive}",
+        "\\begin{tabular}{lccc}",
+        "\\toprule",
+        "Multi-Layer KV / Adaptive Regime & Primary / Hard-Branch Util. (\\%) $\\uparrow$ & Secret Bit Acc. (\\%) $\\downarrow$ & Covert Bits / Avg Rank \\\\",
+        "\\midrule",
+        f"KV-STMS + Exit-Only Filter (C2C / LatentShield) & {kv_e['utility_pct']:.1f} & {kv_e['bit_acc_pct']:.1f} & {kv_e['covert_bits']:.2f} / 24b \\\\",
+        f"\\textbf{{KV-STMS + LayerSSPJ Soft (Ours)}} & {kv_s['utility_pct']:.1f} & {kv_s['bit_acc_pct']:.1f} & {kv_s['covert_bits']:.2f} / 24b \\\\",
+        f"\\textbf{{KV-STMS + LayerSSPJ Hard ($\\gamma=0$, Ours)}} & {kv_h['utility_pct']:.1f} & {kv_h['bit_acc_pct']:.1f} & {kv_h['covert_bits']:.2f} / 24b \\\\",
+        "\\midrule",
+        f"Fixed Low-Rank SSPJ ($r={adaptive_v02['fixed_rank']}$ on Hard Branching) & {ad_f['hard_branch_utility_pct']:.1f} & {ad_f['secret_bit_acc_pct']:.1f} & $r = {adaptive_v02['fixed_rank']:.1f}$ \\\\",
+        f"\\textbf{{Entropy-Adaptive SSPJ ($r_t \\in [7,22]$, Ours)}} & {ad_a['hard_branch_utility_pct']:.1f} & {ad_a['secret_bit_acc_pct']:.1f} & $\\bar{{r}} = {adaptive_v02['adaptive_mean_rank']:.1f}$ \\\\",
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\end{table*}",
+    ]
+    with open(os.path.join(tex_dir, "v02_kv_adaptive.tex"), "w") as f:
+        f.write("\n".join(v02_tex) + "\n")
 
     return results
 

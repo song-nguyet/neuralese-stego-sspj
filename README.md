@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/ci.yml?branch=main&label=Theorem%20%26%20Pincer%20CI" alt="CI Status" /></a>
   <a href="https://song-nguyet.github.io/neuralese-stego-sspj/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399" alt="Live Demo" /></a>
+  <img src="https://img.shields.io/badge/Release-v0.2.0%20(Multi--Layer%20KV%20%2B%20Adaptive%20SSPJ)-10b981" alt="v0.2.0" />
   <img src="https://img.shields.io/badge/Paper%20Tracks-ICLR%2FNeurIPS%20%2B%20IEEE%20S%26P-38bdf8" alt="Dual LaTeX Tracks" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>
@@ -36,6 +37,9 @@ We prove this assumption **false**:
 2. **Emergent Spectral-Tail Concentration (`STMS`):** Without explicit SVD access, end-to-end gradient training against a white-box KL stealth penalty autonomously concentrates **`98.81%` of covert payload energy** into $V_{r+1:d}$, transmitting `16.0 / 16.0` covert bits per vector while remaining invisible to non-oracle production monitors (`ROC-AUC = 0.507`, `TPR@1%FPR = 1.1%`).
 3. **Theorem 2 — `SSPJ` Inline Firewall via Chunked Gram-SVD:** Accumulating $G = W_{\text{vocab}}^\top W_{\text{vocab}} \in \mathbb{R}^{d \times d}$ in chunks requires **`< 35 MB` VRAM** (`< 250 ms`). Our $O(dr)$ operator $\mathcal{D}_{\gamma,\sigma}(h) = P_\parallel h + \gamma P_\perp h + \sigma P_\perp \xi$ collapses covert capacity to **`0.00 bits`** ($\gamma=0$) while retaining **`97.8%` primary task utility**—dramatically outperforming `Int4` quantization (`12.72 bits` leaked) and full-space Gaussian noise (`45.5%` utility collapse).
 4. **Theorem 3 — Complementary Subspace Pincer:** An adaptive white-box adversary who knows `SSPJ` and routes covert power into $V_{1:r}$ induces $\Omega(\sigma_r \sqrt{P_\parallel})$ logit distortion, surging production monitor detection to **`ROC-AUC = 0.993` (`TPR@1%FPR = 91.5%`)**.
+5. **New in `v0.2.0` — Multi-Layer KV-Cache `LayerSSPJ` (Theorem 4) & Entropy-Adaptive Rank `SSPJ(r_t)`:**
+   - **Gram-Matrix Reuse Across All Transformer Layers (`kv_cache_stego.py`):** Exit-only filters (`LatentShield`) fail when covert bits are split across intermediate `Cache-to-Cache` Value tensors $V^{(\ell)}$. By reusing the single $G_{\text{vocab}} = W_{\text{vocab}}^\top W_{\text{vocab}}$ matrix via $(J^{(\ell)})^\top J^{(\ell)} = (W_O^{(\ell)})^\top G_{\text{vocab}} W_O^{(\ell)}$, `LayerSSPJ` extracts exact layer-wise bases in **`< 1 ms/layer`** and crushes 3-layer `24-bit` KV steganography down to **`0.00 bits`**.
+   - **Entropy-Adaptive Rank Gate (`adaptive_rank_sspj.py`):** Dynamically expands spectral rank $r(h_t) \in [r_{\min}, r_{\max}]$ on high-entropy multi-hypothesis steps while clamping tightly on low-entropy converged steps.
 
 ```mermaid
 flowchart LR

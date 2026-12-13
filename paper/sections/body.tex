@@ -60,13 +60,22 @@ Because $P_\parallel P_\perp = 0$, the principal projection of $\mathcal{D}_{\ga
 Suppose an adaptive white-box adversary splits covert power $P = P_\parallel + P_\perp$ across $\delta = \delta_\parallel + \delta_\perp$ to transmit at least $C_{\mathrm{req}} > C_{\mathrm{covert}}(\gamma, \sigma_{\mathrm{def}})$ covert bits through $\mathcal{D}_{\gamma,\sigma}$. Then the principal leakage energy satisfies $P_\parallel > 0$, forcing expected logit distortion $\|W_{\mathrm{vocab}}\delta_\parallel\|_2^2 \ge \sigma_r^2 P_\parallel$, which strictly separates the monitor statistic from benign states at rate $\Omega(\sigma_r \sqrt{P_\parallel})$.
 \end{theorem}
 
-\section{Efficient $O(dr)$ Implementation via Chunked Gram-SVD}
-Direct SVD of $W_{\mathrm{vocab}} \in \mathbb{R}^{151936 \times 2048}$ allocates massive intermediate buffers. Instead, we accumulate $G = \sum_{c} W_c^\top W_c \in \mathbb{R}^{d\times d}$ in vocabulary chunks of $16{,}384$ rows (`fp32`) and compute `eigh(G)` once offline ($<0.25$\,s, $<35$\,MB VRAM). Online filtering computes $h_\parallel = (h V_\parallel)V_\parallel^\top$ in $2dr$ FLOPs ($<0.4$\,ms per batch), adding negligible overhead to multi-agent inference.
+\section{Efficient $O(dr)$ Implementation, Multi-Layer KV-Cache Reuse, and Entropy-Adaptive Rank}
+Direct SVD of $W_{\mathrm{vocab}} \in \mathbb{R}^{151936 \times 2048}$ allocates massive intermediate buffers. Instead, we accumulate $G_{\mathrm{vocab}} = \sum_{c} W_c^\top W_c \in \mathbb{R}^{d\times d}$ in vocabulary chunks of $16{,}384$ rows (`fp32`) and compute `eigh(G)` once offline ($<0.25$\,s, $<35$\,MB VRAM). Online filtering computes $h_\parallel = (h V_\parallel)V_\parallel^\top$ in $2dr$ FLOPs ($<0.4$\,ms per batch).
+
+\begin{theorem}[Multi-Layer KV-Cache Jacobian Gram-Reuse (\texttt{LayerSSPJ})]
+\label{thm:kv_gram}
+In multi-layer KV-cache protocols \cite{c2c2026cache,zou2026latentmas}, intermediate Value states $V^{(\ell)} \in \mathbb{R}^{T\times d_v}$ project to exit logits via $J^{(\ell)} = W_{\mathrm{vocab}} W_O^{(\ell)}$. Exit-only monitors leave $\ker(J^{(\ell)})$ exposed across layers $\ell = 1\dots L$. Using the single precomputed $G_{\mathrm{vocab}}$, the exact layer-wise Gram matrix satisfies $(J^{(\ell)})^\top J^{(\ell)} = (W_O^{(\ell)})^\top G_{\mathrm{vocab}} W_O^{(\ell)} \in \mathbb{R}^{d_v \times d_v}$, enabling $<1$\,ms extraction of layer-wise monitored bases $U_\parallel^{(\ell)}$ without rescanning $|V|$.
+\end{theorem}
+
+\paragraph{Entropy-Adaptive Spectral Rank $r(h_t)$.}
+Rather than holding rank $r$ static, \texttt{AdaptiveSSPJ} scales $r(h_t) \in [r_{\min}, r_{\max}]$ monotonically with normalized predictive Shannon entropy $\hat{H}(h_t) = H(\mathrm{Softmax}(W_{\mathrm{vocab}} h_t))/\ln |V|$, clamping easy converged tokens tightly at $r_{\min}$ while expanding to $r_{\max}$ on high-entropy multi-hypothesis reasoning steps.
 
 \section{Experimental Verification}
-Table~\ref{tab:main_results} and Figure~\ref{fig:poc} report our verified empirical benchmarks across $1{,}600$--$2{,}000$ held-out trials on a full-column-rank unembedding head ($|V|=256 > d=64$, $r=16$, $K=16$ secret bits/packet), alongside our open-source multi-agent HuggingFace LLM pipeline (`Qwen2.5-3B` $\to$ `Llama-3.2-3B` / `Qwen2.5-1.5B`).
+Tables~\ref{tab:main_results}--\ref{tab:v02_kv_adaptive} and Figure~\ref{fig:poc} report our verified empirical benchmarks across single-layer, multi-layer KV-cache, and entropy-adaptive regimes, alongside our open-source multi-agent HuggingFace LLM pipeline (`Qwen2.5-3B` $\to$ `Llama-3.2-3B` / `Qwen2.5-1.5B`).
 
 \input{tables/main_results}
+\input{tables/v02_kv_adaptive}
 
 \begin{figure*}[t]
   \centering

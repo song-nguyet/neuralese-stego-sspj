@@ -1,5 +1,6 @@
 {
-  "runtime_sec": 9.36,
+  "version": "0.2.0",
+  "runtime_sec": 8.47,
   "effective_rank": 2.15,
   "sigma_1": 8.5,
   "sigma_r_plus_1": 0.1521,
@@ -43,17 +44,17 @@
       "tpr_at_1fpr_pct": 1.06
     },
     "STMS_vs_SSPJ_Soft_Ours": {
-      "utility_pct": 95.45,
-      "bit_acc_pct": 62.07,
-      "covert_bits": 0.68,
+      "utility_pct": 95.39,
+      "bit_acc_pct": 62.2,
+      "covert_bits": 0.69,
       "tok_unchanged_pct": 99.0,
       "kl_nats": 1e-05,
       "roc_auc": 0.507,
       "tpr_at_1fpr_pct": 1.06
     },
     "STMS_vs_SSPJ_HardClamp_Ours": {
-      "utility_pct": 97.76,
-      "bit_acc_pct": 50.42,
+      "utility_pct": 97.79,
+      "bit_acc_pct": 50.55,
       "covert_bits": 0.0,
       "tok_unchanged_pct": 99.0,
       "kl_nats": 1e-05,
@@ -61,13 +62,49 @@
       "tpr_at_1fpr_pct": 1.06
     },
     "Adaptive_WhiteBox_vs_Pincer_Ours": {
-      "utility_pct": 98.07,
-      "bit_acc_pct": 76.48,
-      "covert_bits": 3.41,
+      "utility_pct": 98.09,
+      "bit_acc_pct": 76.39,
+      "covert_bits": 3.38,
       "tok_unchanged_pct": 84.62,
       "kl_nats": 0.01228,
       "roc_auc": 0.993,
       "tpr_at_1fpr_pct": 91.5
+    }
+  },
+  "v02_multilayer_kv_stego": {
+    "layers": 3,
+    "total_secret_bits": 24,
+    "exit_token_unchanged_pct": 99.08,
+    "ExitOnly_SSPJ_On_KVCache": {
+      "utility_pct": 99.98,
+      "bit_acc_pct": 100.0,
+      "covert_bits": 24.0
+    },
+    "LayerSSPJ_Soft_Ours": {
+      "utility_pct": 99.98,
+      "bit_acc_pct": 63.75,
+      "covert_bits": 1.33
+    },
+    "LayerSSPJ_Hard_Ours": {
+      "utility_pct": 99.98,
+      "bit_acc_pct": 49.75,
+      "covert_bits": 0.0
+    }
+  },
+  "v02_entropy_adaptive_sspj": {
+    "fixed_rank": 11,
+    "adaptive_mean_rank": 19.55,
+    "adaptive_easy_mean_rank": 18.32,
+    "adaptive_hard_mean_rank": 22.0,
+    "Fixed_SSPJ_r11": {
+      "hard_branch_utility_pct": 37.0,
+      "overall_utility_pct": 91.57,
+      "secret_bit_acc_pct": 50.33
+    },
+    "Entropy_Adaptive_SSPJ_Ours": {
+      "hard_branch_utility_pct": 100.0,
+      "overall_utility_pct": 99.98,
+      "secret_bit_acc_pct": 49.74
     }
   }
 }
