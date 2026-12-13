@@ -1,10 +1,11 @@
 """
-Neuralese Steganography & Spectral-Subspace Projection/Jamming (SSPJ) v0.2.0.
+Neuralese Steganography & Spectral-Subspace Projection/Jamming (SSPJ) v1.0.0.
 
 Includes:
   - Theorems 1-3: Logit-Metamer Invariance, SSPJ Capacity Collapse & Subspace Pincer
-  - Theorem 4 (v0.2.0): Multi-Layer KV-Cache Jacobian Gram-Reuse & LayerSSPJ
+  - Theorem 4: Multi-Layer KV-Cache Jacobian Gram-Reuse & LayerSSPJ
   - Entropy-Adaptive Spectral Rank Gate `AdaptiveSSPJ(r_t)`
+  - Real Pretrained Open-Weight LLM Safetensors Verification (`SmolLM2-135M` BF16 Range Engine)
 """
 
 from .kv_cache_stego import (
@@ -13,5 +14,11 @@ from .kv_cache_stego import (
     run_multilayer_kv_stego_benchmark,
 )
 from .adaptive_rank_sspj import EntropyAdaptiveSSPJ, run_adaptive_rank_benchmark
+from .real_llm_safetensors import (
+    bf16_bytes_to_fp32,
+    evaluate_on_weights,
+    run_offline_mini_llama_smoke_test,
+    run_real_smollm2_benchmark,
+)
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"

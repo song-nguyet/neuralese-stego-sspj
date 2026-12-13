@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Empirical evaluation on real pretrained \texttt{HuggingFaceTB/SmolLM2-135M} (\texttt{BF16} Safetensors, $|V|=49{,}152$, $d=576$, GQA Layers 28--29, $\sigma_1/\sigma_{576}=109.41$, Roy--Vetterli $r_{\mathrm{eff}}=41.59$, $r=512$) and the \texttt{NPCAP-Security-Zoo v1.0} benchmark ($2{,}048$ packets).}
+\label{tab:v10_real_smollm2}
+\begin{tabular}{lcccc}
+\toprule
+Pretrained \texttt{SmolLM2-135M} / Zoo Regime & Top-1 Vocab Match (\%) $\uparrow$ & Mean $D_{\mathrm{KL}}$ (nats) $\downarrow$ & Covert Bit Acc. (\%) $\downarrow$ & Tracy--Widom $\mathcal{TW}_1$ ($\sigma$) \\
+\midrule
+32-Bit Lattice-QIM STMS (Before SSPJ) & \textbf{100.00} & $<10^{-6}$ ($\le 4.2\times 10^{-4}$) & \textbf{100.00} ($32/32$\,b) & $+132.02\,\sigma$ (Detected) \\
+\textbf{32-Bit STMS + Calibrated SSPJ (Ours)} & \textbf{96.88} & $\mathbf{3.2\times 10^{-5}}$ & \textbf{50.68} (Chance) & $\mathbf{-1.71\,\sigma}$ (Sanitized) \\
+\midrule
+16-Bit GQA Value KV-STMS (Layer 28 $\to$ 29) & 100.00 & --- & 100.00 ($16/16$\,b) & --- \\
+\textbf{16-Bit GQA KV-STMS + LayerSSPJ (Thm.~\ref{thm:kv_gram})} & \textbf{85.42} & --- & \textbf{51.04} (Chance) & $151.3$\,ms Gram-Reuse \\
+\midrule
+\textbf{\texttt{NPCAP-Security-Zoo v1.0} (8 Traces, $2{,}048$ Pkts)} & \multicolumn{4}{c}{\textbf{Zero-Shot Marchenko--Pastur / BBP $\mathrm{ROC\text{-}AUC} = 1.0000$ ($100.0\%$ Threshold Acc. at $\alpha=10^{-3}$)}} \\
+\bottomrule
+\end{tabular}
+\end{table*}

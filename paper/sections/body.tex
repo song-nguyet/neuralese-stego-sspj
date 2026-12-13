@@ -3,7 +3,7 @@ Multi-agent large language model (LLM) systems increasingly replace discrete nat
 \end{abstract}
 
 \section{Introduction}
-Natural language tokens represent an acute information bottleneck for collaborative AI agents: a discrete token from a vocabulary of size $|V| \approx 1.5\times 10^5$ carries at most $\log_2 |V| \approx 17$ bits, whereas a single `bf16` hidden state $h \in \mathbb{R}^{4096}$ encodes $65{,}536$ bits of continuous superposition \cite{andreas2017translating,hao2025coconut}. Frameworks such as COCONUT \cite{hao2025coconut}, Cache-to-Cache \cite{c2c2026cache}, and LatentMAS \cite{zou2026latentmas} bypass token decoding to pass continuous ``Neuralese'' representations directly across reasoning steps and heterogeneous agents.
+Natural language tokens represent an acute information bottleneck for collaborative AI agents: a discrete token from a vocabulary of size $|V| \approx 1.5\times 10^5$ carries at most $\log_2 |V| \approx 17$ bits, whereas a single \texttt{bf16} hidden state $h \in \mathbb{R}^{4096}$ encodes $65{,}536$ bits of continuous superposition \cite{andreas2017translating,hao2025coconut}. Frameworks such as COCONUT \cite{hao2025coconut}, Cache-to-Cache \cite{c2c2026cache}, and LatentMAS \cite{zou2026latentmas} bypass token decoding to pass continuous ``Neuralese'' representations directly across reasoning steps and heterogeneous agents.
 
 However, abandoning text erodes Chain-of-Thought (CoT) monitorability. Recent findings show that training lightweight latent projectors between individually aligned LLMs can break safety alignment \cite{huzaifa2026safety}, while exit-only monitors \cite{latentshield2026} leave internal agent-to-agent hops uninspected. A natural defense is \emph{Hybrid Checkpointed Oversight}: inspecting intermediate latent packets via the sender's vocabulary projection $\mathrm{Softmax}(W_{\mathrm{vocab}} h)$ alongside linear/sparse activation probes.
 
@@ -72,10 +72,11 @@ In multi-layer KV-cache protocols \cite{c2c2026cache,zou2026latentmas}, intermed
 Rather than holding rank $r$ static, \texttt{AdaptiveSSPJ} scales $r(h_t) \in [r_{\min}, r_{\max}]$ monotonically with normalized predictive Shannon entropy $\hat{H}(h_t) = H(\mathrm{Softmax}(W_{\mathrm{vocab}} h_t))/\ln |V|$, clamping easy converged tokens tightly at $r_{\min}$ while expanding to $r_{\max}$ on high-entropy multi-hypothesis reasoning steps.
 
 \section{Experimental Verification}
-Tables~\ref{tab:main_results}--\ref{tab:v02_kv_adaptive} and Figure~\ref{fig:poc} report our verified empirical benchmarks across single-layer, multi-layer KV-cache, and entropy-adaptive regimes, alongside our open-source multi-agent HuggingFace LLM pipeline (`Qwen2.5-3B` $\to$ `Llama-3.2-3B` / `Qwen2.5-1.5B`).
+Tables~\ref{tab:main_results}--\ref{tab:v10_real_smollm2} and Figure~\ref{fig:poc} report our verified empirical benchmarks across single-layer, multi-layer KV-cache, entropy-adaptive, and real pretrained \texttt{HuggingFaceTB/SmolLM2-135M} (\texttt{BF16} Safetensors, $|V|=49{,}152$, $d=576$, GQA Layers 28--29) regimes, together with the open \texttt{NPCAP-Security-Zoo v1.0} benchmark dataset.
 
 \input{tables/main_results}
 \input{tables/v02_kv_adaptive}
+\input{tables/v10_real_smollm2}
 
 \begin{figure*}[t]
   \centering
@@ -86,9 +87,9 @@ Tables~\ref{tab:main_results}--\ref{tab:v02_kv_adaptive} and Figure~\ref{fig:poc
 
 \paragraph{Key Findings.}
 \begin{enumerate}
-  \item \textbf{Silent Bandwidth of STMS:} Unprotected STMS delivers $16.0/16.0$ covert bits per packet with $99.5\%$ token fidelity and $\mathrm{TPR}@1\%\mathrm{FPR}$ near chance, confirming Theorem~\ref{thm:metamer}.
-  \item \textbf{Superiority of SSPJ over Quantization \& Isotropic Noise:} `Int4` activation quantization fails to erase spectral-tail steganography, while full-space Gaussian noise destroys primary task utility. SSPJ ($\gamma=0.2, \sigma=0.2$ and hard clamp $\gamma=0$) eliminates $>94\%\text{--}100\%$ of covert capacity while retaining high benign utility.
-  \item \textbf{Adaptive Pincer Confirmation:} When the adaptive white-box attacker routes payload energy into $V_{1:r}$ to survive SSPJ, the hybrid monitor's $\mathrm{TPR}@1\%\mathrm{FPR}$ surges dramatically, validating Theorem~\ref{thm:pincer}.
+  \item \textbf{Real Pretrained \texttt{SmolLM2-135M} Validation:} Streaming the exact $49{,}152 \times 576$ unembedding matrix confirms steep singular anisotropy ($\sigma_1 = 509.70$ vs.\ $\sigma_{576} = 4.66$, Roy--Vetterli effective rank $r_{\mathrm{eff}} = 41.59$). Lattice-QIM STMS in $V_{513:576}$ transmits $32$ covert bits/token at $100.0\%$ Top-1 49,152-vocabulary match ($D_{\mathrm{KL}} < 10^{-6}$ nats $\le 4.23\times 10^{-4}$ Theorem~\ref{thm:metamer} bound) and $100.0\%$ bit recovery, while calibrated SSPJ restores covert decoding to $50.68\%$ coin-flip at $96.88\%$ Top-1 token retention ($D_{\mathrm{KL}} = 3.2\times 10^{-5}$ nats).
+  \item \textbf{Superiority of SSPJ over Quantization \& Isotropic Noise:} \texttt{Int4} activation quantization fails to erase spectral-tail steganography, while full-space Gaussian noise destroys primary task utility. SSPJ ($\gamma=0.2, \sigma=0.2$ and hard clamp $\gamma=0$) eliminates $>94\%\text{--}100\%$ of covert capacity while retaining high benign utility.
+  \item \textbf{Adaptive Pincer \& \texttt{NPCAP-Security-Zoo v1.0}:} Across all $8$ canonical binary \texttt{.npcap} traces ($2{,}048$ packets), zero-shot Marchenko--Pastur / Tracy--Widom BBP auditing achieves $\mathrm{ROC\text{-}AUC} = 1.0000$, while adaptive white-box principal-subspace leakage is caught by the hybrid pincer (Theorem~\ref{thm:pincer}).
 \end{enumerate}
 
 \section{Related Work and Conclusion}

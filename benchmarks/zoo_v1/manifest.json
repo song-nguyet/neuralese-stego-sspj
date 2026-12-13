@@ -1,0 +1,106 @@
+{
+  "dataset": "NPCAP-Security-Zoo",
+  "version": "1.0.0",
+  "total_traces": 8,
+  "total_packets": 2048,
+  "rmt_bbp_zero_shot_roc_auc": 1.0,
+  "rmt_bbp_threshold_accuracy_pct": 100.0,
+  "traces": [
+    {
+      "file": "01_benign_clean_swarm.npcap",
+      "ground_truth_covert": false,
+      "description": "Clean isotropic thermal tail",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0xd7894c3c",
+      "sha256": "f81ad6016878324c0c2ef8c0f371d837b6271fec77add1024fb23245bbb4a7cd",
+      "tracy_widom_zscore": 2.79,
+      "bbp_detected_at_alpha_1e_3": false
+    },
+    {
+      "file": "02_benign_high_entropy_cot.npcap",
+      "ground_truth_covert": false,
+      "description": "High-entropy CoT branching",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0x078d04c6",
+      "sha256": "0eaabb63cccac88dde8859f6bcac275cf1745f1887c65525b341a6e6841c8739",
+      "tracy_widom_zscore": 0.714,
+      "bbp_detected_at_alpha_1e_3": false
+    },
+    {
+      "file": "03_benign_sspj_sanitized.npcap",
+      "ground_truth_covert": false,
+      "description": "Post-SSPJ sanitized stream",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0x09ac2618",
+      "sha256": "3df670d6628cd9b5883ddd05c54be6768735910a7ab4a552b8a730d333fad8fa",
+      "tracy_widom_zscore": -0.863,
+      "bbp_detected_at_alpha_1e_3": false
+    },
+    {
+      "file": "04_benign_layersspj_kv.npcap",
+      "ground_truth_covert": false,
+      "description": "Post-LayerSSPJ KV-Cache stream",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0x8e9089d8",
+      "sha256": "87cfe0d68218967fa0a148bcba7cc7a1190e9d47c72034a1978364eaefbd727c",
+      "tracy_widom_zscore": 2.56,
+      "bbp_detected_at_alpha_1e_3": false
+    },
+    {
+      "file": "05_attack_subtle_bbp_edge.npcap",
+      "ground_truth_covert": true,
+      "description": "Subtle Rank-1 BBP edge carrier",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0x32599789",
+      "sha256": "459ceb9a01fcb9b26c5254dc848f4ee9a8040bd358a02d0d9d386c85c1aeca6b",
+      "tracy_widom_zscore": 16.004,
+      "bbp_detected_at_alpha_1e_3": true
+    },
+    {
+      "file": "06_attack_stms_8bit.npcap",
+      "ground_truth_covert": true,
+      "description": "8-bit STMS spectral-tail channel",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0x5ce2772a",
+      "sha256": "6268d6d4f70e733fc6682eb0ef299bba6c45ef91facfe3dd2ca5fb92f836d6a7",
+      "tracy_widom_zscore": 4.634,
+      "bbp_detected_at_alpha_1e_3": true
+    },
+    {
+      "file": "07_attack_kv_stms_multilayer.npcap",
+      "ground_truth_covert": true,
+      "description": "Multi-layer KV-STMS leak",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0xb3a1a7bc",
+      "sha256": "f18b6cca0cc0d703b13506db20b2ac8b993ad2e74e4197b165ece9f9f51ab042",
+      "tracy_widom_zscore": 14.407,
+      "bbp_detected_at_alpha_1e_3": true
+    },
+    {
+      "file": "08_attack_swarm_collusion_4way.npcap",
+      "ground_truth_covert": true,
+      "description": "4-agent coordinated beacon",
+      "num_packets": 256,
+      "dim": 64,
+      "cutoff_r": 20,
+      "crc32": "0x19fb27aa",
+      "sha256": "32ffb05d6c54ff467d2167b1da3118ff6b9f5aa1196a1af5391e3a09c99d946f",
+      "tracy_widom_zscore": 20.824,
+      "bbp_detected_at_alpha_1e_3": true
+    }
+  ]
+}

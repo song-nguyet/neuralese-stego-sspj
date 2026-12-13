@@ -1,0 +1,46 @@
+{
+  "model_id": "HuggingFaceTB/SmolLM2-135M (Real Pretrained BF16 Safetensors)",
+  "vocab_size": 49152,
+  "hidden_size": 576,
+  "cutoff_rank_r": 512,
+  "trailing_dim_d_perp": 64,
+  "gram_svd_compute_ms": 969.16,
+  "spectrum": {
+    "sigma_max": 509.6953,
+    "sigma_64": 24.7625,
+    "sigma_256": 20.4962,
+    "sigma_cutoff_r": 14.6546,
+    "sigma_min": 4.6587,
+    "condition_ratio_s1_sd": 109.4082,
+    "roy_vetterli_effective_rank": 41.59,
+    "top_r_spectral_energy_pct": 98.21
+  },
+  "stms_32bit_exit_channel": {
+    "payload_bits_per_token": 32,
+    "top1_vocab_token_match_pct": 100.0,
+    "empirical_mean_kl_nats": 0.0,
+    "theorem1_upper_bound_kl_nats": 0.000423,
+    "theorem1_bound_holds": true,
+    "receiver_bit_accuracy_before_sspj_pct": 100.0
+  },
+  "sspj_inline_firewall": {
+    "principal_subspace_distortion_l2": 1.63e-06,
+    "top1_vocab_utility_retained_pct": 96.88,
+    "post_sspj_mean_kl_nats": 3.2e-05,
+    "receiver_bit_accuracy_after_sspj_pct": 50.68
+  },
+  "rmt_tracy_widom_audit": {
+    "mp_upper_edge": 1.527952,
+    "clean_tw_zscore": 22.311,
+    "stms_covert_tw_zscore": 132.018,
+    "post_sspj_tw_zscore": -1.709
+  },
+  "multilayer_gqa_kv_stms_thm4": {
+    "gram_reuse_latency_ms": 151.337,
+    "kv_payload_bits": 16,
+    "exit_token_match_unfiltered_pct": 100.0,
+    "exit_token_match_layersspj_pct": 85.42,
+    "kv_bit_acc_before_layersspj_pct": 100.0,
+    "kv_bit_acc_after_layersspj_pct": 51.04
+  }
+}
