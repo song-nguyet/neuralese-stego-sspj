@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Neuralese-Stego-SSPJ or NPCAP-Security-Zoo in your research, please cite this work."
+title: "Logit-Metamer Steganography: Emergent Covert Channels in Hybrid Multi-Agent Neuralese and Spectral-Subspace Defense"
+version: 2.0.0
+date-released: 2026-12-14
+license: MIT
+url: "https://github.com/song-nguyet/neuralese-stego-sspj"
+repository-code: "https://github.com/song-nguyet/neuralese-stego-sspj"
+authors:
+  - alias: "song-nguyet"
+    name: "Song Nguyet Research Collective"
+keywords:
+  - neuralese
+  - steganography
+  - multi-agent-llm
+  - ai-safety
+  - spectral-geometry

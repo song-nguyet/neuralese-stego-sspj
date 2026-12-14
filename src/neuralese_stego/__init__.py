@@ -21,4 +21,10 @@ from .real_llm_safetensors import (
     run_real_smollm2_benchmark,
 )
 
-__version__ = "1.0.0"
+from .cross_family_qwen_smollm import (
+    evaluate_cross_family_bridge,
+    run_offline_cross_family_smoke_test,
+    run_real_qwen25_to_smollm2_benchmark,
+)
+
+__version__ = "2.0.0"

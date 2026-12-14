@@ -21,41 +21,39 @@ jobs:
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
           sudo mv tectonic /usr/local/bin/tectonic
-          tectonic --version
 
       - name: Compile Dual Manuscripts (ICLR/NeurIPS ML Track + IEEE S&P Security Track)
         working-directory: paper
         run: |
           tectonic -X compile main_ml.tex
           tectonic -X compile main_security.tex
-          cp main_ml.pdf ../Neuralese_Stego_SSPJ_ML_Track_v1.0.pdf
-          cp main_security.pdf ../Neuralese_Stego_SSPJ_Security_Track_v1.0.pdf
+          cp main_ml.pdf ../Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf
+          cp main_security.pdf ../Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf
           ls -lh ../*.pdf
 
-      - name: Package NPCAP-Security-Zoo v1.0 Open Benchmark
+      - name: Package NPCAP-Security-Zoo Open Benchmark
         run: |
           pip install --quiet numpy
           python3 benchmarks/npcap_security_zoo.py > /dev/null
-          tar -czf NPCAP_Security_Zoo_v1.0.tar.gz -C benchmarks zoo_v1
-          ls -lh NPCAP_Security_Zoo_v1.0.tar.gz
+          tar -czf NPCAP_Security_Zoo_v2.0.tar.gz -C benchmarks zoo_v1
 
       - name: Upload Compiled PDFs & Benchmark Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: neuralese-stego-sspj-v1-papers-and-zoo
+          name: neuralese-stego-sspj-v2-papers-and-zoo
           path: |
-            Neuralese_Stego_SSPJ_ML_Track_v1.0.pdf
-            Neuralese_Stego_SSPJ_Security_Track_v1.0.pdf
-            NPCAP_Security_Zoo_v1.0.tar.gz
+            Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf
+            Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf
+            NPCAP_Security_Zoo_v2.0.tar.gz
 
       - name: Attach PDFs & Benchmark Suite to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.release.tag_name }}"
-          if [ -z "$TAG" ]; then TAG="v1.0.0"; fi
+          if [ -z "$TAG" ]; then TAG="v2.0.0"; fi
           gh release upload "$TAG" \
-            Neuralese_Stego_SSPJ_ML_Track_v1.0.pdf \
-            Neuralese_Stego_SSPJ_Security_Track_v1.0.pdf \
-            NPCAP_Security_Zoo_v1.0.tar.gz \
+            Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf \
+            Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf \
+            NPCAP_Security_Zoo_v2.0.tar.gz \
             --clobber || true

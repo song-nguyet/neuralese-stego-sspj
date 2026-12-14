@@ -4,7 +4,7 @@
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/ci.yml?branch=main&label=Theorem%20%26%20Pincer%20CI" alt="CI Status" /></a>
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions/workflows/latex_papers.yml"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/latex_papers.yml?branch=main&label=LaTeX%20PDFs%20%2B%20Zoo" alt="LaTeX PDF Build" /></a>
   <a href="https://song-nguyet.github.io/neuralese-stego-sspj/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399" alt="Live Demo" /></a>
-  <img src="https://img.shields.io/badge/Release-v1.0.0%20(Real%20SmolLM2%20%2B%20PDFs%20%2B%20Zoo)-10b981" alt="v1.0.0" />
+  <img src="https://img.shields.io/badge/Release-v2.0.0%20(Qwen2.5%E2%86%94SmolLM2%20%2B%20PDFs)-10b981" alt="v2.0.0" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>
 

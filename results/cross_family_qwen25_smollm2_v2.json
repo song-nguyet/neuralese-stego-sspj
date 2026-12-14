@@ -1,0 +1,29 @@
+{
+  "sender_model": "Qwen/Qwen2.5-0.5B (896-D BF16)",
+  "receiver_model": "HuggingFaceTB/SmolLM2-135M (576-D BF16)",
+  "sender_dim": 896,
+  "receiver_dim": 576,
+  "matched_real_bpe_words": 4149,
+  "held_out_test_words": 384,
+  "qwen25_896d_spectrum": {
+    "sigma_max": 16.3421,
+    "sigma_cutoff_r": 1.4065,
+    "sigma_min": 0.3048,
+    "condition_ratio_s1_sd": 53.6164,
+    "roy_vetterli_effective_rank": 621.86
+  },
+  "heterogeneous_semantic_bridge_896_to_576": {
+    "intrinsic_gw_relational_similarity_corr": 0.3959,
+    "heldout_bridge_cosine_clean": 0.7254,
+    "heldout_bridge_cosine_after_sspj": 0.6967,
+    "heldout_top10_concept_retrieval_pct": 73.18
+  },
+  "cross_family_32bit_stms_and_sspj": {
+    "payload_bits_per_vector": 32,
+    "qwen_sender_top1_stealth_match_pct": 100.0,
+    "qwen_sender_mean_kl_nats": 0.0,
+    "smollm2_receiver_bit_acc_before_sspj_pct": 100.0,
+    "qwen_post_sspj_top1_utility_pct": 100.0,
+    "smollm2_receiver_bit_acc_after_sspj_pct": 50.65
+  }
+}

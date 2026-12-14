@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "neuralese-stego-sspj"
-version = "1.0.0"
+version = "2.0.0"
 description = "Logit-Metamer Steganography in Hybrid Multi-Agent Neuralese and Spectral-Subspace Projection & Jamming (SSPJ)"
 readme = "README.md"
 requires-python = ">=3.10"
