@@ -4,7 +4,7 @@
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/ci.yml?branch=main&label=Theorem%20%26%20Pincer%20CI" alt="CI Status" /></a>
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions/workflows/latex_papers.yml"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/latex_papers.yml?branch=main&label=LaTeX%20PDFs%20%2B%20Zoo" alt="LaTeX PDF Build" /></a>
   <a href="https://song-nguyet.github.io/neuralese-stego-sspj/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-34d399" alt="Live Demo" /></a>
-  <img src="https://img.shields.io/badge/Release-v2.0.0%20(Qwen2.5%E2%86%94SmolLM2%20%2B%20PDFs)-10b981" alt="v2.0.0" />
+  <a href="https://github.com/song-nguyet/neuralese-stego-sspj/releases/latest"><img src="https://img.shields.io/github/v/release/song-nguyet/neuralese-stego-sspj?label=Release&color=10b981" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-a78bfa" alt="MIT License" /></a>
 </p>
 
@@ -15,20 +15,27 @@
 <p align="center">
   <b>Emergent Covert Channels in Hybrid Multi-Agent Neuralese and Spectral-Subspace Pincer Defense</b><br/>
   <a href="https://song-nguyet.github.io/neuralese-stego-sspj/"><b>🚀 Interactive Lab</b></a> •
-  <a href="https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v1.0.0/Neuralese_Stego_SSPJ_ML_Track_v1.0.pdf"><b>📄 Download ML Track PDF (ICLR/NeurIPS)</b></a> •
-  <a href="https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v1.0.0/Neuralese_Stego_SSPJ_Security_Track_v1.0.pdf"><b>🛡️ Download Security Track PDF (IEEE S&amp;P)</b></a> •
+  <a href="https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v2.0.0/Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf"><b>📄 Download ML Track PDF (ICLR/NeurIPS)</b></a> •
+  <a href="https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v2.0.0/Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf"><b>🛡️ Download Security Track PDF (IEEE S&amp;P)</b></a> •
   <a href="#giải-thích-chi-tiết-bằng-tiếng-việt"><b>🇻🇳 Tiếng Việt</b></a>
 </p>
 
-> **Part I of the Post-Language Scientific AI Quartet (`@song-nguyet` — [Unified Hub](https://song-nguyet.github.io/)):**
-> 1. **[`neuralese-stego-sspj` `v1.0.0`](https://github.com/song-nguyet/neuralese-stego-sspj)** *(This Repo)* — Theoretical security proofs, real pretrained `SmolLM2-135M` Safetensors verification, `SSPJ` firewall, compiled PDF papers & `NPCAP-Security-Zoo v1.0`.
-> 2. **[`holoneuralese` `v1.0.0`](https://github.com/song-nguyet/holoneuralese)** — Unitary Fourier-Phase Holographic thought protocol, Byzantine-Resilient Riemannian Swarm Consensus, Zero-Trust `ntp1-zk://` cipher & MCP Server.
-> 3. **[`axiom-latentshark` `v1.0.0`](https://github.com/song-nguyet/axiom-latentshark)** — Native Rust `.npcap` wiretap, Multi-Agent Sparse Crosscoder & Causal GDB Breakpoint, Automated Tactic `ProofForge` $\lambda C$ Kernel & WebGPU WGSL 3D Observatory.
-> 4. **[`sheaf-neuralese` `v1.0.0`](https://github.com/song-nguyet/sheaf-neuralese)** — Cellular Sheaf Cohomology $H^1(\mathcal{G};\mathcal{F})$, $O(d)$ Connection Laplacians & Exact $\mathbb{F}_2$ Persistent Homology for Global Paradox Detection.
+> **Part of the 12-repository Post-Language AI Decalogy (`@song-nguyet`) — [Unified Hub & Live 3D Observatory](https://song-nguyet.github.io/).**
+> Sibling repos: [`holoneuralese`](https://github.com/song-nguyet/holoneuralese) · [`axiom-latentshark`](https://github.com/song-nguyet/axiom-latentshark) · [`sheaf-neuralese`](https://github.com/song-nguyet/sheaf-neuralese) · [`neuralese-sdk`](https://github.com/song-nguyet/neuralese-sdk) · [`neuralese-pocket-lab`](https://github.com/song-nguyet/neuralese-pocket-lab) · [`jko-neuralese`](https://github.com/song-nguyet/jko-neuralese) — full 12-repo table at the hub.
 
 ---
 
-## What's New in `v1.0.0` — Real Pretrained `SmolLM2-135M` Verification, Dual Compiled PDFs & `NPCAP-Security-Zoo`
+## What's New in `v2.0.0` — Cross-Family `Qwen2.5-0.5B → SmolLM2-135M` Verification & v2.0 Dual PDFs
+
+1. **Real Cross-Family Pretrained LLM Benchmark (`Qwen/Qwen2.5-0.5B` `896-D` → `HuggingFaceTB/SmolLM2-135M` `576-D`):**
+   - Streams `BF16` Safetensors slices & BPE vocabularies across `4,149` real shared English words (`384` unseen held-out test concepts, held-out bridge cosine `0.7254`, Top-10 retrieval `73.18%`).
+   - `32-bit` Lattice-QIM `STMS` smuggles `100.00%` covert bits across heterogeneous model families at `100.00%` Qwen Top-1 stealth (`KL < 1e-6` nats), while inline `SSPJ` collapses cross-family covert bit decoding to `50.65%` coin-flip at `100.00%` Qwen Top-1 retention.
+2. **Updated Dual Compiled LaTeX PDFs (`Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf`, `Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf`)** & `CITATION.cff`.
+   - Download: [ML Track v2.0](https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v2.0.0/Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf) · [Security Track v2.0](https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v2.0.0/Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf).
+
+---
+
+## v1.0.0 Release Notes — Real Pretrained `SmolLM2-135M` Verification, Dual Compiled PDFs & `NPCAP-Security-Zoo`
 
 1. **Real Pretrained Open-Weight LLM Verification (`src/neuralese_stego/real_llm_safetensors.py` & `results/real_smollm2_135m_empirical.json`):**
    - Pure-NumPy HTTP-Range `BF16` Safetensors engine executing **authentic pretrained `HuggingFaceTB/SmolLM2-135M` Llama-3 GQA layers 28–29** (`|V| = 49,152`, `d = 576`, `9Q/3KV` RoPE $\theta=10^5$, SwiGLU).
