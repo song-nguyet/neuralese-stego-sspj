@@ -47,6 +47,7 @@ jobs:
             NPCAP_Security_Zoo_v2.0.tar.gz
 
       - name: Attach PDFs & Benchmark Suite to GitHub Release
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

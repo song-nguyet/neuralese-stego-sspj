@@ -1,5 +1,7 @@
 # Logit-Metamer Steganography (STMS) & Spectral-Subspace Firewall (SSPJ)
 
+> **Zenodo DOI:** [`10.5281/zenodo.25467762`](https://doi.org/10.5281/zenodo.25467762) (record version `2.0.0`; archived from the archive-only patch release `v2.0.1`).
+
 <p align="center">
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/ci.yml?branch=main&label=Theorem%20%26%20Pincer%20CI" alt="CI Status" /></a>
   <a href="https://github.com/song-nguyet/neuralese-stego-sspj/actions/workflows/latex_papers.yml"><img src="https://img.shields.io/github/actions/workflow/status/song-nguyet/neuralese-stego-sspj/latex_papers.yml?branch=main&label=LaTeX%20PDFs%20%2B%20Zoo" alt="LaTeX PDF Build" /></a>
