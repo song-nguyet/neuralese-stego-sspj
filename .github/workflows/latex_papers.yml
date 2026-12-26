@@ -15,12 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Install Tectonic LaTeX Engine
-        run: |
-          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
-          sudo mv tectonic /usr/local/bin/tectonic
+      - uses: wtfjoke/setup-tectonic@8a63d072f8390efdff59da7fa08aa49e3c1f5e1b # v3
 
       - name: Compile Dual Manuscripts (ICLR/NeurIPS ML Track + IEEE S&P Security Track)
         working-directory: paper
@@ -38,7 +35,7 @@ jobs:
           tar -czf NPCAP_Security_Zoo_v2.0.tar.gz -C benchmarks zoo_v1
 
       - name: Upload Compiled PDFs & Benchmark Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: neuralese-stego-sspj-v2-papers-and-zoo
           path: |
