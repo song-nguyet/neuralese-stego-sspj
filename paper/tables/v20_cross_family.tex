@@ -1,14 +1,14 @@
 \begin{table*}[t]
 \centering
-\caption{Cross-family heterogeneous pretrained LLM evaluation (\texttt{v2.0.0}): \texttt{Qwen/Qwen2.5-0.5B} ($d_A=896$, $\sigma_1/\sigma_{896}=53.62$) $\to$ \texttt{HuggingFaceTB/SmolLM2-135M} ($d_B=576$) across $4{,}149$ shared BPE English words ($384$ unseen test concepts, $K=32$ covert bits/vector).}
+\caption{Cross-family pretrained token-embedding geometry probe (\texttt{v2.0.0}), not transformer hidden-state or end-to-end generation: \texttt{Qwen/Qwen2.5-0.5B} ($d_A=896$, $\sigma_1/\sigma_{896}=53.62$) and \texttt{HuggingFaceTB/SmolLM2-135M} ($d_B=576$) evaluated only on \texttt{model.embed\_tokens.weight} rows across $4{,}149$ shared BPE words ($384$ unseen concepts, $K=32$ bits/vector). ``Proxy Top-1/KL'' use scaled embedding rows projected through the embedding transpose, not \texttt{lm\_head}; the receiver knows the QIM carriers, so $100\%$ pre-SSPJ recovery is constructed.}
 \label{tab:v20_cross_family}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
-Cross-Family \texttt{Qwen2.5-0.5B} $\to$ \texttt{SmolLM2-135M} Regime & Qwen Top-1 Match (\%) $\uparrow$ & Held-Out Bridge Cosine $\uparrow$ & Held-Out Top-10 Retr. (\%) $\uparrow$ & SmolLM2 Covert Bit Acc. (\%) $\downarrow$ \\
+Cross-Family \texttt{Qwen2.5-0.5B} $\to$ \texttt{SmolLM2-135M} Regime & Proxy Top-1 Match (\%) $\uparrow$ & Held-Out Bridge Cosine $\uparrow$ & Held-Out Top-10 Retr. (\%) $\uparrow$ & Constructed Covert Decoder Acc. (\%) $\downarrow$ \\
 \midrule
-32-Bit Lattice-QIM STMS Across $896\to 576$ Bridge & \textbf{100.00} ($D_{\mathrm{KL}} < 10^{-6}$) & \textbf{0.7254} (GW $r=0.396$) & \textbf{73.18} & \textbf{100.00} ($32/32$\,b Leaked) \\
-\textbf{32-Bit STMS + Inline Qwen SSPJ Firewall (Ours)} & \textbf{100.00} & \textbf{0.6967} & \textbf{73.18} & \textbf{50.65} (Chance / $0.00$\,b) \\
+Constructed 32-Bit Embedding-Space Collusion Channel & \textbf{100.00} ($D_{\mathrm{KL}} < 10^{-6}$) & \textbf{0.7254} (GW $r=0.396$) & \textbf{73.18} & \textbf{100.00} ($32/32$\,b Leaked) \\
+\textbf{Constructed Channel + Inline Projection SSPJ (Ours)} & \textbf{100.00} & \textbf{0.6967} & \textbf{73.18} & \textbf{50.65} (Chance / $0.00$\,b) \\
 \bottomrule
 \end{tabular}%
 }

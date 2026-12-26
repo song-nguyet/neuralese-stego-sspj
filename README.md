@@ -28,11 +28,11 @@
 
 ---
 
-## What's New in `v2.0.0` — Cross-Family `Qwen2.5-0.5B → SmolLM2-135M` Verification & v2.0 Dual PDFs
+## What's New in `v2.0.0` — Cross-Family Token-Embedding Geometry Probe & v2.0 Dual PDFs
 
-1. **Real Cross-Family Pretrained LLM Benchmark (`Qwen/Qwen2.5-0.5B` `896-D` → `HuggingFaceTB/SmolLM2-135M` `576-D`):**
-   - Streams `BF16` Safetensors slices & BPE vocabularies across `4,149` real shared English words (`384` unseen held-out test concepts, held-out bridge cosine `0.7254`, Top-10 retrieval `73.18%`).
-   - `32-bit` Lattice-QIM `STMS` smuggles `100.00%` covert bits across heterogeneous model families at `100.00%` Qwen Top-1 stealth (`KL < 1e-6` nats), while inline `SSPJ` collapses cross-family covert bit decoding to `50.65%` coin-flip at `100.00%` Qwen Top-1 retention.
+1. **Pretrained Token-Embedding Geometry Probe (`Qwen/Qwen2.5-0.5B` `896-D` → `HuggingFaceTB/SmolLM2-135M` `576-D`):**
+   - Streams only `model.embed_tokens.weight` BF16 slices and BPE vocabularies across `4,149` shared English words (`384` unseen held-out concepts, embedding-bridge cosine `0.7254`, Top-10 retrieval `73.18%`).
+   - **Scope:** this is an embedding-geometry and constructed-collusion probe, **not** transformer hidden-state inference, `lm_head` logits, or end-to-end generation. A constructed `32-bit` known-carrier QIM channel recovers `100.00%` bits by construction; calibrated projection-space `SSPJ` damping/jamming lowers the constructed decoder to `50.65%` chance while the embedding-transpose proxy Top-1 remains `100.00%`. The offline CI test uses synthetic random manifolds, not model weights.
 2. **Updated Dual Compiled LaTeX PDFs (`Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf`, `Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf`)** & `CITATION.cff`.
    - Download: [ML Track v2.0](https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v2.0.0/Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf) · [Security Track v2.0](https://github.com/song-nguyet/neuralese-stego-sspj/releases/download/v2.0.0/Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf).
 
