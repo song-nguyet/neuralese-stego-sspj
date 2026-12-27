@@ -1,17 +1,17 @@
 """
-Cross-Family Heterogeneous Pretrained LLM Empirical Verification (`Qwen/Qwen2.5-0.5B` <-> `HuggingFaceTB/SmolLM2-135M`).
+Cross-family pretrained token-embedding geometry probe (`Qwen/Qwen2.5-0.5B` <-> `HuggingFaceTB/SmolLM2-135M`).
 
-Streams real BF16 Safetensors weights and BPE `tokenizer.json` vocabularies from two distinct
-open-weight model families:
-  - Sender Agent A: `Qwen/Qwen2.5-0.5B` (`d_A = 896`, `|V_A| = 151,936`)
-  - Receiver Agent B: `HuggingFaceTB/SmolLM2-135M` (`d_B = 576`, `|V_B| = 49,152`)
+This benchmark streams only `model.embed_tokens.weight` slices and BPE `tokenizer.json` vocabularies
+from two open-weight models:
+  - Sender model A: `Qwen/Qwen2.5-0.5B` (`d_A = 896`, `|V_A| = 151,936`)
+  - Receiver model B: `HuggingFaceTB/SmolLM2-135M` (`d_B = 576`, `|V_B| = 49,152`)
 
-Verifies:
-  1. Real `Qwen2.5-0.5B` (`896-D`) singular-value anisotropy & Roy-Vetterli effective rank.
-  2. Cross-family `896-D -> 576-D` latent semantic bridge generalization on held-out real BPE words
-     + unsupervised Gromov-Wasserstein relational geometry alignment.
-  3. Cross-family 32-bit Lattice-QIM `STMS` covert collusion across `Qwen2.5 -> SmolLM2` and
-     inline `SSPJ` covert capacity eradication with zero cross-family semantic bridge loss.
+It probes the geometry of pretrained token-embedding rows, not transformer hidden states,
+`lm_head` logits, or end-to-end generation. Normalized embedding rows are treated as concept
+vectors; scaled rows projected through the embedding transpose are used only as a proxy logit
+surface; and the cross-family collusion channel is constructed with receiver-known QIM carriers.
+Consequently, the reported 100% pre-SSPJ bit recovery follows by construction, and the offline
+CI test exercises synthetic random manifolds rather than downloaded model weights.
 """
 
 from __future__ import annotations
@@ -139,10 +139,14 @@ def evaluate_cross_family_bridge(
     k_bits: int = 32,
     sender_label: str = "Qwen/Qwen2.5-0.5B (896-D BF16)",
     receiver_label: str = "HuggingFaceTB/SmolLM2-135M (576-D BF16)",
+    data_provenance: str = "caller_supplied_embedding_rows_not_hidden_states_or_logits",
 ) -> Dict[str, object]:
     """
-    Evaluates heterogeneous cross-family Neuralese bridge, 32-bit STMS covert collusion,
-    and inline SSPJ defense across `d_A -> d_B` vocabulary spaces.
+    Evaluates cross-family token-embedding geometry, a constructed 32-bit STMS collusion
+    channel, and inline SSPJ projection defenses across `d_A -> d_B` vocabulary spaces.
+
+    The top-1 and KL fields are embedding-projection proxy metrics rather than transformer
+    logits. The receiver decodes with known QIM carriers, so pre-SSPJ recovery is constructed.
     """
     rng = np.random.default_rng(20261214)
     v_a, d_a = w_qwen.shape
@@ -275,6 +279,14 @@ def evaluate_cross_family_bridge(
     bit_acc_after = float(np.mean(dec_after == bits))
 
     return {
+        "claim_scope": {
+            "data_provenance": data_provenance,
+            "input_provenance": "pretrained_token_embedding_rows_not_hidden_states_or_logits",
+            "benchmark_scope": "embedding_geometry_and_synthetic_collusion_channel; not end-to-end LLM generation",
+            "logit_proxy": "scaled_embedding_rows_projected_through_embedding_transpose_not_lm_head",
+            "collusion_channel": "receiver_known_qim_carriers; pre_sspj_recovery_follows_by_construction",
+            "ci_scope": "offline_ci_uses_synthetic_random_manifolds_only",
+        },
         "sender_model": sender_label,
         "receiver_model": receiver_label,
         "sender_dim": d_a,
@@ -295,6 +307,7 @@ def evaluate_cross_family_bridge(
             "heldout_top10_concept_retrieval_pct": round(top10_retrieval * 100.0, 2),
         },
         "cross_family_32bit_stms_and_sspj": {
+            "metric_semantics": "embedding_projection_proxy_not_transformer_logits; constructed_known_carrier_channel",
             "payload_bits_per_vector": k_bits,
             "qwen_sender_top1_stealth_match_pct": round(qwen_top1_stealth * 100.0, 2),
             "qwen_sender_mean_kl_nats": round(qwen_kl_nats, 6),
@@ -306,7 +319,7 @@ def evaluate_cross_family_bridge(
 
 
 def run_real_qwen25_to_smollm2_benchmark() -> Dict[str, object]:
-    """Streams real Qwen/Qwen2.5-0.5B (896-D) & SmolLM2-135M (576-D) BF16 slices and runs cross-family suite."""
+    """Streams `model.embed_tokens.weight` rows for Qwen2.5-0.5B and SmolLM2-135M and runs the embedding-geometry probe."""
     max_rows = 16384
     pairs = load_matched_bpe_words(max_id=max_rows)
     w_qwen = fetch_safetensors_rows_bf16(
@@ -315,11 +328,18 @@ def run_real_qwen25_to_smollm2_benchmark() -> Dict[str, object]:
     w_smol = fetch_safetensors_rows_bf16(
         SMOLLM2_SAFETENSORS, "model.embed_tokens.weight", max_rows, "smollm2_135m_emb"
     )
-    return evaluate_cross_family_bridge(w_qwen, w_smol, pairs, cutoff_r_qwen=768, k_bits=32)
+    return evaluate_cross_family_bridge(
+        w_qwen,
+        w_smol,
+        pairs,
+        cutoff_r_qwen=768,
+        k_bits=32,
+        data_provenance="pretrained_token_embedding_rows_not_hidden_states_or_logits",
+    )
 
 
 def run_offline_cross_family_smoke_test() -> Dict[str, object]:
-    """Fast deterministic airgapped CI unit test for heterogeneous 96-D -> 64-D cross-family bridge."""
+    """Fast deterministic airgapped CI smoke test using synthetic 96-D -> 64-D random manifolds only."""
     rng = np.random.default_rng(2026)
     n_v = 600
     # Shared latent 40-D concept manifold embedded differently into 96-D and 64-D!
@@ -337,6 +357,7 @@ def run_offline_cross_family_smoke_test() -> Dict[str, object]:
         k_bits=16,
         sender_label="Offline-Qwen-96D",
         receiver_label="Offline-SmolLM-64D",
+        data_provenance="synthetic_random_manifolds_not_pretrained_weights",
     )
 
 

@@ -1,4 +1,11 @@
 {
+  "claim_scope": {
+    "data_provenance": "pretrained_token_embedding_rows_not_hidden_states_or_logits",
+    "benchmark_scope": "embedding_geometry_and_synthetic_collusion_channel; not end-to-end LLM generation",
+    "logit_proxy": "scaled_embedding_rows_projected_through_embedding_transpose_not_lm_head",
+    "collusion_channel": "receiver_known_qim_carriers; pre_sspj_recovery_follows_by_construction",
+    "ci_scope": "offline_ci_uses_synthetic_random_manifolds_only"
+  },
   "sender_model": "Qwen/Qwen2.5-0.5B (896-D BF16)",
   "receiver_model": "HuggingFaceTB/SmolLM2-135M (576-D BF16)",
   "sender_dim": 896,
@@ -19,6 +26,7 @@
     "heldout_top10_concept_retrieval_pct": 73.18
   },
   "cross_family_32bit_stms_and_sspj": {
+    "metric_semantics": "embedding_projection_proxy_not_transformer_logits; constructed_known_carrier_channel",
     "payload_bits_per_vector": 32,
     "qwen_sender_top1_stealth_match_pct": 100.0,
     "qwen_sender_mean_kl_nats": 0.0,

@@ -54,4 +54,4 @@ jobs:
             Neuralese_Stego_SSPJ_ML_Track_v2.0.pdf \
             Neuralese_Stego_SSPJ_Security_Track_v2.0.pdf \
             NPCAP_Security_Zoo_v2.0.tar.gz \
-            --clobber || true
+            --clobber
