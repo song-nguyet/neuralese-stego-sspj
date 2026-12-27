@@ -1,5 +1,8 @@
 # Logit-Metamer Steganography (STMS) & Spectral-Subspace Firewall (SSPJ)
 
+> 📖 **[neuralese-stego-sspj Explained — full scientific explainer (EN/VI) / Giải thích khoa học đầy đủ song ngữ Anh–Việt](https://song-nguyet.github.io/neuralese-stego-sspj-explained.html)**
+
+
 > **Zenodo DOI:** [`10.5281/zenodo.25467762`](https://doi.org/10.5281/zenodo.25467762) (record version `2.0.0`; archived from the archive-only patch release `v2.0.1`).
 
 <p align="center">
