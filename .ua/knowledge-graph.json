@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "analysis": {
     "version": 1,
-    "runId": "e87ae7c7-5adc-4292-ae31-c8c9126419eb",
+    "runId": "87bd645c-9f1d-40b6-9bec-01dea1bc494c",
     "status": "complete",
     "expectedFiles": [
       ".github/workflows/ci.yml",
@@ -27,7 +27,6 @@
       "lean/NeuraleseVerify/Basic.lean",
       "lean/NeuraleseVerify/SSPJ.lean",
       "lean/README.md",
-      "lean/lake-manifest.json",
       "lean/lakefile.toml",
       "notebooks/Colab_Kaggle_Runner.ipynb",
       "paper/main_ml.tex",
@@ -81,7 +80,6 @@
       "lean/NeuraleseVerify/Basic.lean",
       "lean/NeuraleseVerify/SSPJ.lean",
       "lean/README.md",
-      "lean/lake-manifest.json",
       "lean/lakefile.toml",
       "notebooks/Colab_Kaggle_Runner.ipynb",
       "paper/main_ml.tex",
@@ -135,8 +133,8 @@
       "GitHub Actions"
     ],
     "description": "Nghiên cứu về Logit-Metamer Steganography trong Neuralese đa tác tử lai (Hybrid Multi-Agent Neuralese) và cơ chế phòng thủ Spectral-Subspace Projection & Jamming (SSPJ), kèm kiểm chứng lý thuyết, benchmark thực nghiệm và bài báo LaTeX.",
-    "analyzedAt": "2027-01-01T02:21:11.387Z",
-    "gitCommitHash": "5ec1b97e56aef059e022263d76bc0deb96b24a92"
+    "analyzedAt": "2027-01-01T02:34:47.533Z",
+    "gitCommitHash": "8eddab0a9ba631aba2e121e9eb1e16415e93d8c4"
   },
   "nodes": [
     {
@@ -1472,49 +1470,6 @@
       "languageNotes": "Sử dụng [project.optional-dependencies] với extra `gpu` để tách phụ thuộc huấn luyện nặng khỏi phần lõi NumPy; setuptools tìm package theo layout src/."
     },
     {
-      "id": "document:lean/README.md",
-      "type": "document",
-      "name": "README.md",
-      "filePath": "lean/README.md",
-      "summary": "Tài liệu hướng dẫn mô hình kiểm chứng Lean 4 cho phần đại số cốt lõi của dự án: liệt kê các tệp SSPJ.lean và Basic.lean, cách chạy `lake build` với toolchain Lean 4.39+, danh sách định lý chính (P_idem, Q_idem, P_Q_zero, Q_P_zero, P_add, P_smul, Q_add, Q_smul) và giới hạn phạm vi mô hình.",
-      "tags": [
-        "documentation",
-        "lean4",
-        "formal-verification",
-        "sspj",
-        "entry-point"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:lean/lake-manifest.json",
-      "type": "config",
-      "name": "lake-manifest.json",
-      "filePath": "lean/lake-manifest.json",
-      "summary": "Manifest của Lake ghi lại phiên bản định dạng (1.3.0), thư mục gói `.lake/packages` rỗng, tên gói `neuralese-lean-neuralese_stego_sspj` và cấu hình thư mục `.lake` cho dự án Lean.",
-      "tags": [
-        "configuration",
-        "lake",
-        "lean4",
-        "build-system"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:lean/lakefile.toml",
-      "type": "config",
-      "name": "lakefile.toml",
-      "filePath": "lean/lakefile.toml",
-      "summary": "Cấu hình build Lake khai báo gói `neuralese-lean-neuralese_stego_sspj` phiên bản 1.0.0, mục tiêu mặc định `NeuraleseVerify` và thư viện Lean `NeuraleseVerify`.",
-      "tags": [
-        "configuration",
-        "lake",
-        "lean4",
-        "build-system"
-      ],
-      "complexity": "simple"
-    },
-    {
       "id": "config:results/cross_family_qwen25_smollm2_v2.json",
       "type": "config",
       "name": "cross_family_qwen25_smollm2_v2.json",
@@ -1775,22 +1730,6 @@
       "languageNotes": "Dùng Rat của Lean core và chiến lược tactic 'grind'/'decide +kernel' để kiểm chứng chính xác mà không cần Mathlib hay số thực dấu phẩy động."
     },
     {
-      "id": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "type": "file",
-      "name": "SSPJ.lean",
-      "filePath": "lean/NeuraleseVerify/SSPJ.lean",
-      "summary": "Phần chứng minh hình thức cốt lõi của SSPJ: định nghĩa mô hình 2 chiều V2 và mô hình N chiều Fin n → Rat cho toán tử chiếu P/Q và kênh D(h)=Ph+γQh+σQξ, chứng minh idempotence, trực giao, phân tách năng lượng Pythagoras, bất biến thành phần chính qua nhiều hop và đạo hàm Gram chính xác.",
-      "tags": [
-        "formal-verification",
-        "lean4",
-        "sspj",
-        "spectral-geometry",
-        "theorem-proof"
-      ],
-      "complexity": "complex",
-      "languageNotes": "Các định lý được chứng minh theo từng điểm (pointwise) trên Fin n → Rat bằng funext, by_cases và grind, tránh mọi máy móc tổng/eigenbasis."
-    },
-    {
       "id": "file:notebooks/Colab_Kaggle_Runner.ipynb",
       "type": "file",
       "name": "Colab_Kaggle_Runner.ipynb",
@@ -1933,6 +1872,52 @@
         "gpu",
         "experiment",
         "automation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:lean/NeuraleseVerify/SSPJ.lean",
+      "type": "file",
+      "name": "SSPJ.lean",
+      "filePath": "lean/NeuraleseVerify/SSPJ.lean",
+      "summary": "Mô hình hóa và chứng minh hình thức bằng Lean 4 cho Spectral-Subspace Projector Jamming (SSPJ): projector trực giao P lên không gian ngữ nghĩa chính, phần đuôi bù Q = 1 - P và kênh D_{γ,σ}(h) = Ph + γQh + σQξ, với các định lý về bất biến thành phần chính, lũy đẳng, trực giao, phân rã năng lượng Pythagoras, co chiếu và bất biến qua nhiều bước lặp; bao gồm mô hình 2 chiều V2, mô hình hữu hạn chiều Vn cắt theo tiền tố r và mô hình không gian con tùy ý theo tập S: Fin n → Bool (PS/QS/sspjS).",
+      "tags": [
+        "formal-verification",
+        "lean4",
+        "sspj",
+        "spectral-projection",
+        "steganography-defense",
+        "theorem-proving"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Lean 4 thuần kernel (không Mathlib), dùng Rat chính xác và chiến thuật grind/simp/funext; các namespace Neuralese.SSPJ được mở lại nhiều lần để nhóm định lý theo mô hình V2, Vn, dotN và không gian con tùy ý S, kèm bộ đếm tiến trình iter/iterN."
+    },
+    {
+      "id": "document:lean/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "lean/README.md",
+      "summary": "Tài liệu hướng dẫn phần kiểm chứng Lean 4 của repo: giới thiệu mô hình lý thuyết 182 định lý, lệnh build `lake build`, danh sách tên định lý chính (P_idem, Q_idem, orth_decomp, dot_orthogonal...), cam kết không có sorry/custom axiom và phạm vi giới hạn của mô hình đại số.",
+      "tags": [
+        "documentation",
+        "lean4",
+        "formal-verification",
+        "build-instructions",
+        "scope"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:lean/lakefile.toml",
+      "type": "config",
+      "name": "lakefile.toml",
+      "filePath": "lean/lakefile.toml",
+      "summary": "Cấu hình Lake cho dự án Lean 4, khai báo package `neuralese-lean-neuralese_stego_sspj` phiên bản 1.1.0 với target mặc định và thư viện Lean `NeuraleseVerify`.",
+      "tags": [
+        "configuration",
+        "build-system",
+        "lean4",
+        "lake"
       ],
       "complexity": "simple"
     }
@@ -3367,41 +3352,6 @@
       "weight": 0.5
     },
     {
-      "source": "document:lean/README.md",
-      "target": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:lean/README.md",
-      "target": "file:lean/NeuraleseVerify/Basic.lean",
-      "type": "documents",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "config:lean/lakefile.toml",
-      "target": "file:lean/NeuraleseVerify.lean",
-      "type": "configures",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "config:lean/lakefile.toml",
-      "target": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "type": "configures",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "config:lean/lake-manifest.json",
-      "target": "file:lean/NeuraleseVerify.lean",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
       "source": "config:results/cross_family_qwen25_smollm2_v2.json",
       "target": "file:src/neuralese_stego/cross_family_qwen_smollm.py",
       "type": "related",
@@ -3710,36 +3660,8 @@
       "weight": 0.6
     },
     {
-      "source": "file:lean/NeuraleseVerify.lean",
-      "target": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "type": "depends_on",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
       "source": "file:lean/NeuraleseVerify/Basic.lean",
       "target": "file:src/neuralese_stego/verify_theorems_local.py",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "target": "file:lean/NeuraleseVerify/Basic.lean",
-      "type": "depends_on",
-      "direction": "forward",
-      "weight": 0.6
-    },
-    {
-      "source": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "target": "file:src/neuralese_stego/defenses.py",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:lean/NeuraleseVerify/SSPJ.lean",
-      "target": "file:src/neuralese_stego/spectral_geometry.py",
       "type": "related",
       "direction": "forward",
       "weight": 0.5
@@ -3948,6 +3870,55 @@
       "weight": 0.5
     },
     {
+      "source": "file:lean/NeuraleseVerify/SSPJ.lean",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lean/NeuraleseVerify/SSPJ.lean",
+      "target": "file:src/neuralese_stego/defenses.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:lean/NeuraleseVerify/SSPJ.lean",
+      "target": "file:src/neuralese_stego/spectral_geometry.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:lean/README.md",
+      "target": "file:lean/NeuraleseVerify/Basic.lean",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:lean/README.md",
+      "target": "file:lean/NeuraleseVerify/SSPJ.lean",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:lean/lakefile.toml",
+      "target": "file:lean/NeuraleseVerify.lean",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:lean/NeuraleseVerify.lean",
+      "target": "file:lean/NeuraleseVerify/SSPJ.lean",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
       "source": "file:src/neuralese_stego/__init__.py",
       "target": "file:src/neuralese_stego/adaptive_rank_sspj.py",
       "type": "imports",
@@ -4132,7 +4103,6 @@
         "file:lean/NeuraleseVerify/Basic.lean",
         "file:lean/NeuraleseVerify/SSPJ.lean",
         "config:lean/lakefile.toml",
-        "config:lean/lake-manifest.json",
         "document:lean/README.md"
       ]
     },

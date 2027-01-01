@@ -2208,10 +2208,6 @@
       "overview": "Tệp metadata chuẩn CodeMeta 2.0 mô tả phần mềm neuralese-stego-sspj: tên, phiên bản 2.0.0, mô tả, giấy phép MIT, repository mã nguồn, ngôn ngữ Python, tác giả, từ khóa và liên kết liên quan.",
       "sections": []
     },
-    "lean/lake-manifest.json": {
-      "overview": "Manifest của Lake ghi lại phiên bản định dạng (1.3.0), thư mục gói `.lake/packages` rỗng, tên gói `neuralese-lean-neuralese_stego_sspj` và cấu hình thư mục `.lake` cho dự án Lean.",
-      "sections": []
-    },
     "benchmarks/zoo_v1/02_benign_high_entropy_cot.npcap": {
       "overview": "Trace lành tính mô phỏng chuỗi suy luận CoT phân nhánh entropy cao (256 gói, 64 chiều); vẫn được phát hiện là không covert (Tracy-Widom z=0.714, BBP không kích hoạt).",
       "sections": []

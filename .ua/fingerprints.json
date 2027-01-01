@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "analysisPolicy": "raw-bytes-v3",
-  "gitCommitHash": "5ec1b97e56aef059e022263d76bc0deb96b24a92",
-  "generatedAt": "2027-01-01T02:21:11.229Z",
+  "gitCommitHash": "8eddab0a9ba631aba2e121e9eb1e16415e93d8c4",
+  "generatedAt": "2027-01-01T02:34:48.991Z",
   "files": {
     ".github/workflows/ci.yml": {
       "filePath": ".github/workflows/ci.yml",
@@ -318,37 +318,27 @@
     },
     "lean/NeuraleseVerify/SSPJ.lean": {
       "filePath": "lean/NeuraleseVerify/SSPJ.lean",
-      "contentHash": "e4f764c0a12f21e1c4b21519a77f48704d64964994617b3258845f0b42be28d4",
+      "contentHash": "ca9fb6601484bbe669f0932155899acfcd8b0e0fea149e9f55c33585e0a19ac6",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 287,
+      "totalLines": 386,
       "hasStructuralAnalysis": false
     },
     "lean/README.md": {
       "filePath": "lean/README.md",
-      "contentHash": "d3ab8de9a7be427e0ec6213d68bd91a45523b709cca9c0f833dc09d64ac709f8",
+      "contentHash": "87f6660743b405a59f7a4da8555b016c1bafacd4e294a0938f3de9ae425cab96",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 30,
-      "hasStructuralAnalysis": false
-    },
-    "lean/lake-manifest.json": {
-      "filePath": "lean/lake-manifest.json",
-      "contentHash": "5dde79b3f89ad5cdd92251a6ac2d2ca4ce14cc12f583cc67376ff50aa473d440",
-      "functions": [],
-      "classes": [],
-      "imports": [],
-      "exports": [],
-      "totalLines": 7,
+      "totalLines": 19,
       "hasStructuralAnalysis": false
     },
     "lean/lakefile.toml": {
       "filePath": "lean/lakefile.toml",
-      "contentHash": "b134d161024e6b4cd53fa2fd8a3185b34a78975ce6d5e1372914e675e2b3e293",
+      "contentHash": "1b796cefbe8f51d3c86edce10e3d9a86e35710730311f75a308f6fc8ea21dc4e",
       "functions": [],
       "classes": [],
       "imports": [],
