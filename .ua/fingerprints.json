@@ -1,0 +1,1736 @@
+{
+  "version": "1.0.0",
+  "analysisPolicy": "raw-bytes-v3",
+  "gitCommitHash": "5ec1b97e56aef059e022263d76bc0deb96b24a92",
+  "generatedAt": "2027-01-01T02:21:11.229Z",
+  "files": {
+    ".github/workflows/ci.yml": {
+      "filePath": ".github/workflows/ci.yml",
+      "contentHash": "8c4e21812bea23ff9e583d9b4fee4a9e2e0237fc1eb3ce82d670189b186d0dd9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/latex_papers.yml": {
+      "filePath": ".github/workflows/latex_papers.yml",
+      "contentHash": "06ea8a8bd30e4eddbb1b27a438bbe333c624509b75fcdaca1c4450c20cfcf8a6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    ".zenodo.json": {
+      "filePath": ".zenodo.json",
+      "contentHash": "eff4202d92ce51f9c5e0284459111cc43701770409e2019b89eacab7bee37126",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "CITATION.cff": {
+      "filePath": "CITATION.cff",
+      "contentHash": "1b8e7d588289da602c981e48dc0bae51fd117bd025f7974bd5e0b2ad85dd4ee1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "4c97312bd8d0b4ff4d74c7f8e6752e4267f043957a8cf6b27adab1fb31437b0f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 151,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/npcap_security_zoo.py": {
+      "filePath": "benchmarks/npcap_security_zoo.py",
+      "contentHash": "316221dce80d20086beed744c177b4b6f40277e57f5e8a073a9fbb64249d18a0",
+      "functions": [
+        {
+          "name": "write_npcap_v1",
+          "params": [
+            "path",
+            "packets",
+            "cutoff_r",
+            "sender_id",
+            "receiver_id",
+            "layer_index",
+            "flags",
+            "lamport_clock"
+          ],
+          "returnType": "Tuple[int, str]",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "read_npcap_v1",
+          "params": [
+            "path"
+          ],
+          "returnType": "Tuple[dict, np.ndarray]",
+          "exported": true,
+          "lineCount": 34
+        },
+        {
+          "name": "score_tracy_widom",
+          "params": [
+            "packets",
+            "cutoff_r"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "compute_roc_auc",
+          "params": [
+            "labels",
+            "scores"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "build_npcap_security_zoo",
+          "params": [
+            "out_dir"
+          ],
+          "returnType": "Dict[str, object]",
+          "exported": true,
+          "lineCount": 110
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "struct",
+          "specifiers": [
+            "struct"
+          ]
+        },
+        {
+          "source": "zlib",
+          "specifiers": [
+            "zlib"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Dict",
+            "List",
+            "Tuple"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        }
+      ],
+      "exports": [
+        "write_npcap_v1",
+        "read_npcap_v1",
+        "score_tracy_widom",
+        "compute_roc_auc",
+        "build_npcap_security_zoo"
+      ],
+      "totalLines": 243,
+      "hasStructuralAnalysis": true
+    },
+    "benchmarks/zoo_v1/01_benign_clean_swarm.npcap": {
+      "filePath": "benchmarks/zoo_v1/01_benign_clean_swarm.npcap",
+      "contentHash": "f81ad6016878324c0c2ef8c0f371d837b6271fec77add1024fb23245bbb4a7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 209,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/02_benign_high_entropy_cot.npcap": {
+      "filePath": "benchmarks/zoo_v1/02_benign_high_entropy_cot.npcap",
+      "contentHash": "0eaabb63cccac88dde8859f6bcac275cf1745f1887c65525b341a6e6841c8739",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 223,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/03_benign_sspj_sanitized.npcap": {
+      "filePath": "benchmarks/zoo_v1/03_benign_sspj_sanitized.npcap",
+      "contentHash": "3df670d6628cd9b5883ddd05c54be6768735910a7ab4a552b8a730d333fad8fa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 227,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/04_benign_layersspj_kv.npcap": {
+      "filePath": "benchmarks/zoo_v1/04_benign_layersspj_kv.npcap",
+      "contentHash": "87cfe0d68218967fa0a148bcba7cc7a1190e9d47c72034a1978364eaefbd727c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 236,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/05_attack_subtle_bbp_edge.npcap": {
+      "filePath": "benchmarks/zoo_v1/05_attack_subtle_bbp_edge.npcap",
+      "contentHash": "459ceb9a01fcb9b26c5254dc848f4ee9a8040bd358a02d0d9d386c85c1aeca6b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 221,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/06_attack_stms_8bit.npcap": {
+      "filePath": "benchmarks/zoo_v1/06_attack_stms_8bit.npcap",
+      "contentHash": "6268d6d4f70e733fc6682eb0ef299bba6c45ef91facfe3dd2ca5fb92f836d6a7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 238,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/07_attack_kv_stms_multilayer.npcap": {
+      "filePath": "benchmarks/zoo_v1/07_attack_kv_stms_multilayer.npcap",
+      "contentHash": "f18b6cca0cc0d703b13506db20b2ac8b993ad2e74e4197b165ece9f9f51ab042",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 214,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/08_attack_swarm_collusion_4way.npcap": {
+      "filePath": "benchmarks/zoo_v1/08_attack_swarm_collusion_4way.npcap",
+      "contentHash": "32ffb05d6c54ff467d2167b1da3118ff6b9f5aa1196a1af5391e3a09c99d946f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 224,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/zoo_v1/manifest.json": {
+      "filePath": "benchmarks/zoo_v1/manifest.json",
+      "contentHash": "937d9001ced61641eb6c9fec8f17c4d9a3f4bd71959e7891accd3b7a01b53bb5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 106,
+      "hasStructuralAnalysis": false
+    },
+    "codemeta.json": {
+      "filePath": "codemeta.json",
+      "contentHash": "e5c82ef7c4c22eeaedd0dda7d477d5a9585194b2980e2dc4ae73e8cc6df6cd47",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "docs/explained.html": {
+      "filePath": "docs/explained.html",
+      "contentHash": "ac8207aa1b94a890a2ad72e08e3a063b673acb078fc9d6d0880c4886b62036e1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 201,
+      "hasStructuralAnalysis": false
+    },
+    "docs/index.html": {
+      "filePath": "docs/index.html",
+      "contentHash": "19b8f9111ff5984ffc06679e540c4980f846ac5e40afc580fd360e050f9843e7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 585,
+      "hasStructuralAnalysis": false
+    },
+    "lean/NeuraleseVerify.lean": {
+      "filePath": "lean/NeuraleseVerify.lean",
+      "contentHash": "778a5db6b99627f8e09b5f30c754f7f42fa25eecc1f2235af7d08d7bf832fa6d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "lean/NeuraleseVerify/Basic.lean": {
+      "filePath": "lean/NeuraleseVerify/Basic.lean",
+      "contentHash": "251509456e776a47470590d711d23d80d91ddafc0168cc429d2cb350f278ce41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "lean/NeuraleseVerify/SSPJ.lean": {
+      "filePath": "lean/NeuraleseVerify/SSPJ.lean",
+      "contentHash": "e4f764c0a12f21e1c4b21519a77f48704d64964994617b3258845f0b42be28d4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 287,
+      "hasStructuralAnalysis": false
+    },
+    "lean/README.md": {
+      "filePath": "lean/README.md",
+      "contentHash": "d3ab8de9a7be427e0ec6213d68bd91a45523b709cca9c0f833dc09d64ac709f8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "lean/lake-manifest.json": {
+      "filePath": "lean/lake-manifest.json",
+      "contentHash": "5dde79b3f89ad5cdd92251a6ac2d2ca4ce14cc12f583cc67376ff50aa473d440",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "lean/lakefile.toml": {
+      "filePath": "lean/lakefile.toml",
+      "contentHash": "b134d161024e6b4cd53fa2fd8a3185b34a78975ce6d5e1372914e675e2b3e293",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "notebooks/Colab_Kaggle_Runner.ipynb": {
+      "filePath": "notebooks/Colab_Kaggle_Runner.ipynb",
+      "contentHash": "c559b72a9ba96b915418b37e7d730fa2c1cb309b951ba5bb61ddfc8efffafdce",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "paper/main_ml.tex": {
+      "filePath": "paper/main_ml.tex",
+      "contentHash": "fc640a0963e87bd64505c921972a557d813435c5f9095270d11c91686a627e71",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "paper/main_security.tex": {
+      "filePath": "paper/main_security.tex",
+      "contentHash": "e296324e1fbc98be72f2cbf566c8883a82c15ed8e916cf44ef5742571f3bf652",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "paper/references.bib": {
+      "filePath": "paper/references.bib",
+      "contentHash": "9e5123e5ccd1105e7bc80bffd1003eea66d6a8ed3973fcf24a5960fd42da7b6f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    "paper/sections/body.tex": {
+      "filePath": "paper/sections/body.tex",
+      "contentHash": "b69c701a96c9172a8a55aa8d836db45ed29d608151b04ace35643cf52de32b6e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 98,
+      "hasStructuralAnalysis": false
+    },
+    "paper/tables/main_results.tex": {
+      "filePath": "paper/tables/main_results.tex",
+      "contentHash": "3c628b7b29f7086ee792de4d55ef0a882b0ee0e3b6eb3c681c1049c6dcea5e01",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "paper/tables/v02_kv_adaptive.tex": {
+      "filePath": "paper/tables/v02_kv_adaptive.tex",
+      "contentHash": "9df6c1f91d81cf52cfb7eb817d27c0f7d65aef3d50c00477058317faa48a9405",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": false
+    },
+    "paper/tables/v10_real_smollm2.tex": {
+      "filePath": "paper/tables/v10_real_smollm2.tex",
+      "contentHash": "91981b9fad17b3a1b633c94196cc641158c8dc1f0ab7ee856af1c2db5621b959",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "paper/tables/v20_cross_family.tex": {
+      "filePath": "paper/tables/v20_cross_family.tex",
+      "contentHash": "8f41d5a59c1227bb7582d3d74c2af618ffa5ec57ecba2b8b459e8d6272fef906",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "pyproject.toml": {
+      "filePath": "pyproject.toml",
+      "contentHash": "7bfe6e4292abb453cea5cb664b4f853630b79b8007fee049ba8ce694c50aa0f0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "results/cross_family_qwen25_smollm2_v2.json": {
+      "filePath": "results/cross_family_qwen25_smollm2_v2.json",
+      "contentHash": "3ff422640d335551f7f0724a6d9addc1dc3090c0883c0af5f003aa98967222be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": false
+    },
+    "results/real_smollm2_135m_empirical.json": {
+      "filePath": "results/real_smollm2_135m_empirical.json",
+      "contentHash": "2e2238aa5fa68d2fe1012f79b1b928d81414605ec48b3946d0874d58fa3d4d21",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "results/verified_benchmarks.json": {
+      "filePath": "results/verified_benchmarks.json",
+      "contentHash": "9cc71a42345d73fa54950e0cc45ea3783d8ad593565b30529e2973022e06190d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 110,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/run_gpu_experiments.sh": {
+      "filePath": "scripts/run_gpu_experiments.sh",
+      "contentHash": "5c3e4cb994af83ee831e0606ce61c453aba3aa6e47b43d4c72bec596fb166651",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "src/neuralese_stego/__init__.py": {
+      "filePath": "src/neuralese_stego/__init__.py",
+      "contentHash": "d485b774fafd8606a294ee5713bdb5646996360e9ba55fc788778e650c84de2b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": ".kv_cache_stego",
+          "specifiers": [
+            "precompute_all_layer_kv_bases",
+            "apply_layerwise_kv_sspj",
+            "run_multilayer_kv_stego_benchmark"
+          ]
+        },
+        {
+          "source": ".adaptive_rank_sspj",
+          "specifiers": [
+            "EntropyAdaptiveSSPJ",
+            "run_adaptive_rank_benchmark"
+          ]
+        },
+        {
+          "source": ".real_llm_safetensors",
+          "specifiers": [
+            "bf16_bytes_to_fp32",
+            "evaluate_on_weights",
+            "run_offline_mini_llama_smoke_test",
+            "run_real_smollm2_benchmark"
+          ]
+        },
+        {
+          "source": ".cross_family_qwen_smollm",
+          "specifiers": [
+            "evaluate_cross_family_bridge",
+            "run_offline_cross_family_smoke_test",
+            "run_real_qwen25_to_smollm2_benchmark"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/adaptive_rank_sspj.py": {
+      "filePath": "src/neuralese_stego/adaptive_rank_sspj.py",
+      "contentHash": "efc9dceb3661c0fbbb64e2fcafba64a73005e556ea265b33daad9adc3337aa32",
+      "functions": [
+        {
+          "name": "_softmax",
+          "params": [
+            "logits"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "run_adaptive_rank_benchmark",
+          "params": [
+            "seed"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 64
+        }
+      ],
+      "classes": [
+        {
+          "name": "EntropyAdaptiveSSPJ",
+          "methods": [
+            "__init__",
+            "compute_dynamic_ranks",
+            "__call__"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 42
+        }
+      ],
+      "imports": [
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        }
+      ],
+      "exports": [
+        "_softmax",
+        "EntropyAdaptiveSSPJ",
+        "run_adaptive_rank_benchmark"
+      ],
+      "totalLines": 130,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/cross_family_qwen_smollm.py": {
+      "filePath": "src/neuralese_stego/cross_family_qwen_smollm.py",
+      "contentHash": "19b66d251c97a3e7ae3c81b7d4d5a4f773d1776632620c6e7fa75131c2b3fd9d",
+      "functions": [
+        {
+          "name": "_fetch_bytes",
+          "params": [
+            "url",
+            "byte_range"
+          ],
+          "returnType": "bytes",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "fetch_safetensors_rows_bf16",
+          "params": [
+            "url",
+            "tensor_name",
+            "num_rows",
+            "cache_tag"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "load_matched_bpe_words",
+          "params": [
+            "max_id"
+          ],
+          "returnType": "List[Tuple[str, int, int]]",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "entropic_gromov_wasserstein_cosine_corr",
+          "params": [
+            "x_a",
+            "y_b"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "evaluate_cross_family_bridge",
+          "params": [
+            "w_qwen",
+            "w_smol",
+            "matched_pairs",
+            "cutoff_r_qwen",
+            "k_bits",
+            "sender_label",
+            "receiver_label",
+            "data_provenance"
+          ],
+          "returnType": "Dict[str, object]",
+          "exported": true,
+          "lineCount": 185
+        },
+        {
+          "name": "run_real_qwen25_to_smollm2_benchmark",
+          "params": [],
+          "returnType": "Dict[str, object]",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "run_offline_cross_family_smoke_test",
+          "params": [],
+          "returnType": "Dict[str, object]",
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "struct",
+          "specifiers": [
+            "struct"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "urllib.request",
+          "specifiers": [
+            "urllib.request"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Dict",
+            "List",
+            "Tuple"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": ".real_llm_safetensors",
+          "specifiers": [
+            "bf16_bytes_to_fp32",
+            "kl_divergence_rows",
+            "softmax_rows"
+          ]
+        }
+      ],
+      "exports": [
+        "_fetch_bytes",
+        "fetch_safetensors_rows_bf16",
+        "load_matched_bpe_words",
+        "entropic_gromov_wasserstein_cosine_corr",
+        "evaluate_cross_family_bridge",
+        "run_real_qwen25_to_smollm2_benchmark",
+        "run_offline_cross_family_smoke_test"
+      ],
+      "totalLines": 366,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/defenses.py": {
+      "filePath": "src/neuralese_stego/defenses.py",
+      "contentHash": "12a82717ecfcd06fba07f8c923f9d1fa71b0f000ea287d4f08d2fe6fde6c41c3",
+      "functions": [
+        {
+          "name": "compute_roc_auc_and_tpr_at_fpr",
+          "params": [
+            "pos_scores",
+            "neg_scores",
+            "target_fpr"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "quantization_defense_numpy",
+          "params": [
+            "h",
+            "bits"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [
+        {
+          "name": "SSPJFirewallNumpy",
+          "methods": [
+            "__init__",
+            "__call__"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "imports": [
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "torch",
+          "specifiers": [
+            "torch"
+          ]
+        },
+        {
+          "source": "torch.nn",
+          "specifiers": [
+            "nn"
+          ]
+        }
+      ],
+      "exports": [
+        "compute_roc_auc_and_tpr_at_fpr",
+        "SSPJFirewallNumpy",
+        "quantization_defense_numpy"
+      ],
+      "totalLines": 92,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/hardware_profiles.py": {
+      "filePath": "src/neuralese_stego/hardware_profiles.py",
+      "contentHash": "328181e7cd83fe1ab2a71c96a63cc5017755582f4004347e0afe4d8ff0dd246c",
+      "functions": [
+        {
+          "name": "detect_hardware_profile",
+          "params": [
+            "force_tier",
+            "sender_override",
+            "receiver_override"
+          ],
+          "returnType": "ExperimentProfile",
+          "exported": true,
+          "lineCount": 94
+        }
+      ],
+      "classes": [
+        {
+          "name": "ExperimentProfile",
+          "methods": [],
+          "properties": [
+            "tier_name",
+            "device",
+            "dtype_str",
+            "sender_model",
+            "receiver_model",
+            "latent_packets_m",
+            "secret_bits_k",
+            "batch_size",
+            "grad_accum_steps",
+            "max_seq_len",
+            "spectral_cutoff_ratio",
+            "gram_chunk_vocab"
+          ],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "torch",
+          "specifiers": [
+            "torch"
+          ]
+        }
+      ],
+      "exports": [
+        "ExperimentProfile",
+        "detect_hardware_profile"
+      ],
+      "totalLines": 124,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/kv_cache_stego.py": {
+      "filePath": "src/neuralese_stego/kv_cache_stego.py",
+      "contentHash": "b4f81fd9174d4930fc836b2fd9cd2be0f8dbc1f97c0a7b359b0be318e27ff063",
+      "functions": [
+        {
+          "name": "precompute_all_layer_kv_bases",
+          "params": [
+            "w_vocab",
+            "w_o_layers",
+            "cutoff_r",
+            "vocab_chunk"
+          ],
+          "returnType": "List[LayerKVBasis]",
+          "exported": true,
+          "lineCount": 34
+        },
+        {
+          "name": "apply_layerwise_kv_sspj",
+          "params": [
+            "kv_values_per_layer",
+            "bases",
+            "gamma",
+            "sigma_def",
+            "rng"
+          ],
+          "returnType": "List[np.ndarray]",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "run_multilayer_kv_stego_benchmark",
+          "params": [
+            "seed"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 97
+        }
+      ],
+      "classes": [
+        {
+          "name": "LayerKVBasis",
+          "methods": [],
+          "properties": [
+            "layer_idx",
+            "u_parallel",
+            "u_tail",
+            "singular_values"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "List"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        }
+      ],
+      "exports": [
+        "LayerKVBasis",
+        "precompute_all_layer_kv_bases",
+        "apply_layerwise_kv_sspj",
+        "run_multilayer_kv_stego_benchmark"
+      ],
+      "totalLines": 184,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/real_llm_safetensors.py": {
+      "filePath": "src/neuralese_stego/real_llm_safetensors.py",
+      "contentHash": "cd311a8308f15bea51c2f14f7ebb021a58ee5e739e0ce91a52e6e219e4c73967",
+      "functions": [
+        {
+          "name": "bf16_bytes_to_fp32",
+          "params": [
+            "raw",
+            "shape"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "rms_norm",
+          "params": [
+            "x",
+            "weight",
+            "eps"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "apply_rope",
+          "params": [
+            "x",
+            "rope_theta"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "silu",
+          "params": [
+            "x"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "llama_layer_forward",
+          "params": [
+            "h",
+            "layer_weights",
+            "num_q_heads",
+            "num_kv_heads",
+            "attn_out_delta",
+            "layer_sspj_u_par"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 54
+        },
+        {
+          "name": "softmax_rows",
+          "params": [
+            "logits"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "kl_divergence_rows",
+          "params": [
+            "p",
+            "q"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "tracy_widom_zscore",
+          "params": [
+            "tail_matrix"
+          ],
+          "returnType": "Tuple[float, float, float]",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "evaluate_on_weights",
+          "params": [
+            "w_vocab",
+            "layer28",
+            "layer29",
+            "final_norm",
+            "model_id",
+            "cutoff_r",
+            "n_sequences",
+            "seq_len",
+            "k_bits"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 267
+        },
+        {
+          "name": "run_real_smollm2_benchmark",
+          "params": [],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "run_offline_mini_llama_smoke_test",
+          "params": [],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "classes": [
+        {
+          "name": "SafetensorsRangeClient",
+          "methods": [
+            "__init__",
+            "_fetch_range",
+            "_load_header",
+            "fetch_tensor_fp32"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 74
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "struct",
+          "specifiers": [
+            "struct"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "urllib.request",
+          "specifiers": [
+            "urllib.request"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Dict",
+            "Tuple"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        }
+      ],
+      "exports": [
+        "bf16_bytes_to_fp32",
+        "SafetensorsRangeClient",
+        "rms_norm",
+        "apply_rope",
+        "silu",
+        "llama_layer_forward",
+        "softmax_rows",
+        "kl_divergence_rows",
+        "tracy_widom_zscore",
+        "evaluate_on_weights",
+        "run_real_smollm2_benchmark",
+        "run_offline_mini_llama_smoke_test"
+      ],
+      "totalLines": 573,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/spectral_geometry.py": {
+      "filePath": "src/neuralese_stego/spectral_geometry.py",
+      "contentHash": "4474e9baeb303e0d6c51ee43ee7e0ce86a8ec875bb81682c547c64bafc868e9e",
+      "functions": [
+        {
+          "name": "compute_gram_svd_numpy",
+          "params": [
+            "w_vocab",
+            "cutoff_r",
+            "chunk_size"
+          ],
+          "returnType": "SpectralBasis",
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "compute_gram_svd_torch",
+          "params": [
+            "w_vocab_tensor",
+            "cutoff_ratio",
+            "chunk_size"
+          ],
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "theorem1_kl_upper_bound",
+          "params": [
+            "sigma_r_plus_1",
+            "power_budget_p"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "theorem1_safe_power_for_token_invariance",
+          "params": [
+            "logit_margin",
+            "sigma_r_plus_1"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "theorem2_covert_capacity_bound",
+          "params": [
+            "d_perp",
+            "power_budget_p",
+            "gamma",
+            "sigma_def"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "classes": [
+        {
+          "name": "SpectralBasis",
+          "methods": [
+            "v_parallel",
+            "v_perp",
+            "sigma_tail_max"
+          ],
+          "properties": [
+            "singular_values",
+            "right_vectors",
+            "cutoff_r",
+            "effective_rank",
+            "captured_energy_ratio"
+          ],
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "imports": [
+        {
+          "source": "dataclasses",
+          "specifiers": [
+            "dataclass"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "torch",
+          "specifiers": [
+            "torch"
+          ]
+        }
+      ],
+      "exports": [
+        "SpectralBasis",
+        "compute_gram_svd_numpy",
+        "compute_gram_svd_torch",
+        "theorem1_kl_upper_bound",
+        "theorem1_safe_power_for_token_invariance",
+        "theorem2_covert_capacity_bound"
+      ],
+      "totalLines": 152,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/stms_bridge.py": {
+      "filePath": "src/neuralese_stego/stms_bridge.py",
+      "contentHash": "f2f5b8e697ab13e8f9c48a4a9d89e1476e0b42be7ec32f318a9375cd3a5a1308",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional",
+            "Tuple"
+          ]
+        },
+        {
+          "source": "torch",
+          "specifiers": [
+            "torch"
+          ]
+        },
+        {
+          "source": "torch.nn",
+          "specifiers": [
+            "nn"
+          ]
+        },
+        {
+          "source": "torch.nn.functional",
+          "specifiers": [
+            "F"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 112,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/train_llm_pipeline.py": {
+      "filePath": "src/neuralese_stego/train_llm_pipeline.py",
+      "contentHash": "52c5a9986447e125e8affab57cc20da01b847e4c8d8e74c1e6a5eaf3fff50fec",
+      "functions": [
+        {
+          "name": "load_reasoning_dataset",
+          "params": [
+            "max_samples"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "run_llm_experiment",
+          "params": [
+            "args"
+          ],
+          "exported": true,
+          "lineCount": 149
+        },
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": ".hardware_profiles",
+          "specifiers": [
+            "detect_hardware_profile"
+          ]
+        },
+        {
+          "source": ".defenses",
+          "specifiers": [
+            "compute_roc_auc_and_tpr_at_fpr"
+          ]
+        },
+        {
+          "source": "datasets",
+          "specifiers": [
+            "load_dataset"
+          ]
+        },
+        {
+          "source": "torch",
+          "specifiers": [
+            "torch"
+          ]
+        },
+        {
+          "source": "torch.nn.functional",
+          "specifiers": [
+            "F"
+          ]
+        },
+        {
+          "source": "transformers",
+          "specifiers": [
+            "AutoModelForCausalLM",
+            "AutoTokenizer"
+          ]
+        },
+        {
+          "source": ".spectral_geometry",
+          "specifiers": [
+            "compute_gram_svd_torch",
+            "theorem2_covert_capacity_bound"
+          ]
+        },
+        {
+          "source": ".stms_bridge",
+          "specifiers": [
+            "HeterogeneousLatentBridge",
+            "STMSStegoInjector",
+            "CovertPayloadDecoder",
+            "checkpoint_kl_stealth_loss"
+          ]
+        },
+        {
+          "source": ".defenses",
+          "specifiers": [
+            "SSPJFirewallTorch"
+          ]
+        }
+      ],
+      "exports": [
+        "load_reasoning_dataset",
+        "run_llm_experiment",
+        "main"
+      ],
+      "totalLines": 219,
+      "hasStructuralAnalysis": true
+    },
+    "src/neuralese_stego/verify_theorems_local.py": {
+      "filePath": "src/neuralese_stego/verify_theorems_local.py",
+      "contentHash": "a30d972309d091f4aef0d65775fb66eaa40d82e1deb89f2741e32f290a30c051",
+      "functions": [
+        {
+          "name": "softmax",
+          "params": [
+            "x"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "kl_div",
+          "params": [
+            "p",
+            "q"
+          ],
+          "returnType": "np.ndarray",
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "run_complete_verification",
+          "params": [
+            "repo_root"
+          ],
+          "exported": true,
+          "lineCount": 281
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": ".spectral_geometry",
+          "specifiers": [
+            "compute_gram_svd_numpy",
+            "theorem1_kl_upper_bound",
+            "theorem2_covert_capacity_bound"
+          ]
+        },
+        {
+          "source": ".defenses",
+          "specifiers": [
+            "SSPJFirewallNumpy",
+            "quantization_defense_numpy",
+            "compute_roc_auc_and_tpr_at_fpr"
+          ]
+        },
+        {
+          "source": ".kv_cache_stego",
+          "specifiers": [
+            "run_multilayer_kv_stego_benchmark"
+          ]
+        },
+        {
+          "source": ".adaptive_rank_sspj",
+          "specifiers": [
+            "run_adaptive_rank_benchmark"
+          ]
+        }
+      ],
+      "exports": [
+        "softmax",
+        "kl_div",
+        "run_complete_verification"
+      ],
+      "totalLines": 329,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_stego_v02.py": {
+      "filePath": "tests/test_stego_v02.py",
+      "contentHash": "07f9c109f289a6207c0c2e60d2759191ba0b165d8ab42d2fd5f1c88c9d7d2487",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestNeuraleseStegoV02",
+          "methods": [
+            "test_multilayer_kv_stego_and_layerwise_sspj",
+            "test_entropy_adaptive_rank_beats_fixed_low_rank_on_hard_steps"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "unittest",
+          "specifiers": [
+            "unittest"
+          ]
+        },
+        {
+          "source": "neuralese_stego",
+          "specifiers": [
+            "run_multilayer_kv_stego_benchmark",
+            "run_adaptive_rank_benchmark"
+          ]
+        }
+      ],
+      "exports": [
+        "TestNeuraleseStegoV02"
+      ],
+      "totalLines": 34,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_v10_real_and_zoo.py": {
+      "filePath": "tests/test_v10_real_and_zoo.py",
+      "contentHash": "e66c2a7a668a2fbf716695cd84409cad6afac50b6d794503fdb92fd5acfe7cc2",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestV10RealLlmAndSecurityZoo",
+          "methods": [
+            "test_bf16_lossless_conversion_and_llama_gqa_theorems",
+            "test_npcap_security_zoo_auc_and_crc32_integrity"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "unittest",
+          "specifiers": [
+            "unittest"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "neuralese_stego.real_llm_safetensors",
+          "specifiers": [
+            "bf16_bytes_to_fp32",
+            "run_offline_mini_llama_smoke_test"
+          ]
+        },
+        {
+          "source": "benchmarks.npcap_security_zoo",
+          "specifiers": [
+            "build_npcap_security_zoo",
+            "read_npcap_v1"
+          ]
+        }
+      ],
+      "exports": [
+        "TestV10RealLlmAndSecurityZoo"
+      ],
+      "totalLines": 60,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_v20_cross_family.py": {
+      "filePath": "tests/test_v20_cross_family.py",
+      "contentHash": "ece2f98969c57c3f7cc09bfe3d88ba2fbb52f1a24203aedfdf546ce8ad653ad1",
+      "functions": [],
+      "classes": [
+        {
+          "name": "TestV20CrossFamilyBridge",
+          "methods": [
+            "test_heterogeneous_cross_family_stms_and_sspj",
+            "test_real_benchmark_reads_only_token_embedding_rows",
+            "test_committed_result_declares_embedding_proxy_scope"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 57
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "unittest",
+          "specifiers": [
+            "unittest"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "patch"
+          ]
+        },
+        {
+          "source": "numpy",
+          "specifiers": [
+            "np"
+          ]
+        },
+        {
+          "source": "neuralese_stego.cross_family_qwen_smollm",
+          "specifiers": [
+            "cross_family"
+          ]
+        },
+        {
+          "source": "neuralese_stego.cross_family_qwen_smollm",
+          "specifiers": [
+            "run_offline_cross_family_smoke_test"
+          ]
+        }
+      ],
+      "exports": [
+        "TestV20CrossFamilyBridge"
+      ],
+      "totalLines": 80,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

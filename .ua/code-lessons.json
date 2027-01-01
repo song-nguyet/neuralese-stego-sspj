@@ -1,0 +1,2240 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-01T02:29:51Z",
+  "files": {
+    "README.md": {
+      "overview": "README của dự án neuralese-stego-sspj: tài liệu trung tâm trình bày bài toán giấu tin trong Neuralese (trao đổi trạng thái ẩn giữa các agent LLM), ba định lý cốt lõi (Logit-Metamer STMS, SSPJ Firewall, Subspace Pincer) cùng mở rộng KV-cache LayerSSPJ và adaptive rank. Đây là điểm neo của tour bước 1, đồng thời chứa bảng benchmark đã kiểm chứng, sơ đồ kiến trúc repository, quickstart và bản giải thích tiếng Việt đầy đủ.",
+      "sections": [
+        {
+          "title": "Tiêu đề, DOI và badge trạng thái",
+          "lineRange": [
+            1,
+            30
+          ],
+          "explanation": "Phần đầu xác lập danh tính dự án: tên kỹ thuật (STMS & SSPJ), liên kết tới bản giải thích khoa học song ngữ, DOI Zenodo cho phiên bản 2.0.0, cùng loạt badge CI/PDF/Demo/Release/License. Dòng **Evidence status** nêu rõ giới hạn quan trọng về mặt khoa học: đây là *probe*, không phải chứng minh an ninh, với 0 lần tái lập bên ngoài — một tuyên bố phạm vi trung thực cần ghi nhớ khi đọc phần lớn các con số phía dưới. Sơ đồ ecosystem 13 repository và hình minh họa `stego_poc_results.png` đặt dự án trong bối cảnh Post-Language AI.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Release notes v2.0.0 và v1.0.0",
+          "lineRange": [
+            34,
+            54
+          ],
+          "explanation": "Mục What's New tóm tắt hai bản phát hành: v2.0 thêm probe hình học token-embedding liên họ (Qwen2.5-0.5B 896-D → SmolLM2-135M 576-D) với kênh QIM 32-bit dựng sẵn và SSPJ hiệu chuẩn hạ giải mã về mức đoán mò 50.65%. Điểm đáng chú ý là phần **Scope** tự giới hạn: đây là embedding rows, không phải hidden-state inference hay sinh văn bản, và CI offline dùng manifold tổng hợp. v1.0 ghi lại kiểm chứng trên trọng số SmolLM2-135M thật (anisotropy 109.41x, effective rank 41.59) cùng bộ benchmark NPCAP-Security-Zoo đạt ROC-AUC 1.0000.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Bài toán khoa học và bốn đóng góp",
+          "lineRange": [
+            57,
+            80
+          ],
+          "explanation": "Đây là phần cốt lõi về mặt khái niệm: nghịch lý không gian rỗng tầm thường — vì |V| ≫ d nên W_vocab có hạng cột đầy đủ, khiến nhiều người kết luận không thể giấu tin. README lật lại bằng lập luận định lượng: hạng đầy đủ là phát biểu đại số, còn khả kiến là phát biểu định lượng, và phổ suy giảm mạnh tạo ra một *đuôi phổ* gần như câm. Bốn đóng góp được liệt kê: Định lý 1 (bất biến token + chặn KL), STMS tự phát (98.81% năng lượng vào đuôi), Định lý 2 (SSPJ hạ dung lượng về 0 bit), Định lý 3 (pincer buộc kẻ tấn công vào vùng giám sát). Sơ đồ Mermaid mô tả luồng tấn công–phòng thủ mà không cần đọc mã.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Bảng benchmark 1.600 lần thử",
+          "lineRange": [
+            83,
+            94
+          ],
+          "explanation": "Bảng so sánh 7 chế độ tấn công/phòng thủ trên thiết lập tổng hợp |V|=256 > d=64, r=16, K=16 bit. Các cột phản ánh đúng đánh đổi mà dự án muốn đo: utility tác vụ, độ chính xác bit mật, số bit covert trên mỗi gói, token match, và ROC-AUC/TPR@1%FPR của monitor. Cần đọc bảng này cùng với `verify_theorems_local.py` để hiểu các con số được sinh ra thế nào (thiết lập ngữ nghĩa trồng trong head basis). Đáng chú ý: SSPJ hard clamp cho 0.00 bit covert nhưng vẫn giữ 97.8% utility, trong khi Gaussian toàn không gian sụp xuống 45.5%.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Kiến trúc repository và quickstart",
+          "lineRange": [
+            97,
+            128
+          ],
+          "explanation": "Cây thư mục ánh xạ từng mô-đun tới trách nhiệm của nó — đây là bản đồ bạn nên giữ bên mình khi đọc các lesson phía sau: `spectral_geometry` (Gram-SVD + bound định lý), `stms_bridge` (cầu nối latent + injector), `defenses` (SSPJ + baseline), `train_llm_pipeline` (huấn luyện HuggingFace end-to-end), `verify_theorems_local` (kiểm chứng CPU). Hai lệnh quickstart thể hiện triết lý chạy được trên CPU trước, GPU sau: lệnh đầu chạy toàn bộ kiểm chứng định lý chỉ với NumPy, lệnh sau cài extra `[gpu]` cho thí nghiệm đa agent thật.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Giải thích tiếng Việt và cấu hình chạy",
+          "lineRange": [
+            132,
+            150
+          ],
+          "explanation": "Bản dịch tiếng Việt không chỉ dịch mà diễn giải lại bốn định lý bằng ngôn ngữ trực quan (ví dụ Thế Gọng Kìm Không Lối Thoát), hữu ích cho người đọc mới. Phần hướng dẫn phân tầng phần cứng: Colab/Kaggle T4 16GB dùng cặp Qwen2.5-1.5B → 0.5B ở fp16 (~8.4 GB), còn GPU 24GB+ nâng lên cặp 3B khác họ ở bf16 — đây chính là logic mà `hardware_profiles.detect_hardware_profile` hiện thực hóa trong code.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "docs/explained.html": {
+      "overview": "Trang explainer song ngữ Anh–Việt tự chứa (single-file, không JavaScript) trình bày toàn bộ khoa học của dự án theo 10 mục, kèm phần phê phán trung thực về điểm yếu. Trong tour bước 1, đây là nơi người đọc hình dung luồng tấn công–phòng thủ trước khi đi vào mã nguồn, và cũng là tài liệu duy nhất nêu rõ con số nào được kiểm chứng độc lập và con số nào không.",
+      "sections": [
+        {
+          "title": "Head, style và hero hai ngôn ngữ",
+          "lineRange": [
+            1,
+            42
+          ],
+          "explanation": "Toàn bộ CSS được nhúng inline trong `<style>` để trang chạy được offline từ một file duy nhất — một lựa chọn hợp lý cho tài liệu GitHub Pages. Phần hero đặt câu hỏi trung tâm (Tin mật có cưỡi được trong vector ẩn của AI?) song song EN/VI, tiếp theo là **Method note** rất quan trọng: mã nguồn được đọc dạng văn bản chứ không chạy, mọi số ghi independent được tái lập bằng NumPy viết mới, còn số model thật lấy từ JSON đã commit. Ghi chú này thiết lập đúng mức tin cậy cho mọi con số trong trang.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục lục và mục 1 — Bài toán",
+          "lineRange": [
+            44,
+            67
+          ],
+          "explanation": "Mục lục liệt kê 10 phần tương ứng trực tiếp với các thẻ `<section>` phía dưới, giúp định vị nhanh. Section 1 dùng phép loại suy hai nhân viên và cuốn sổ bút chì mờ để giải thích steganography trước khi đưa công thức: giám sát lai chiếu h qua W_vocab ∈ ℝ^{|V|×d}, và vì |V| ≫ d nên ker(W) = {0}. Câu chốt hạng đầy đủ là phát biểu đại số; khả kiến là phát biểu định lượng chính là luận điểm mà toàn bộ repo dựa vào.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 2 — Đuôi phổ và Định lý 1",
+          "lineRange": [
+            69,
+            82
+          ],
+          "explanation": "Giải thích giá trị kỳ dị như núm âm lượng cho từng hướng ý nghĩa, rồi phát biểu chặn D_KL ≤ ½σ_{r+1}²P và điều kiện bất biến greedy √P < margin/(2σ_{r+1}). Phần giá trị nhất là **kiểm chứng độc lập**: ở P=1.65, nhiễu đuôi cho KL 1.4×10⁻⁵ nats so với 1.75×10⁻² ở đầu phổ (~1.270× vô hình), và chặn giải tích lỏng tới ~1.400× vì δ trải rộng gặp các σ đuôi sâu nhỏ hơn σ_{r+1}. Caveat trung thực: với h đẳng hướng, điều kiện margin đúng 0% và 4.9% token vẫn bị lật — tức bất biến token KHÔNG tự động.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 3 — Kênh covert STMS",
+          "lineRange": [
+            84,
+            93
+          ],
+          "explanation": "Phân biệt hai dạng STMS: (a) QIM dựng sẵn — neo bit lên lưới trong sóng mang đuôi đã biết, khôi phục 100% *do cách dựng* nên nội dung khoa học chỉ nằm ở việc nhiễu vẫn vô hình; (b) STMS tự phát — MLP mã hóa huấn luyện với task loss + bit loss + phạt KL, không được cấp SVD. Trang chỉ ra vấn đề then chốt: monitor benchmark chỉ quan sát Mahalanobis trong không gian head + entropy logit, tức **mù với đuôi theo thiết kế**, nên AUC 0.507 gần như hiển nhiên. Con số 98.81% được gọi thẳng là orphan number vì không code nào trong repo tính nó.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 4 — SSPJ Firewall và Định lý 2",
+          "lineRange": [
+            95,
+            110
+          ],
+          "explanation": "Phép loại suy cắt bỏ lề trang dẫn tới toán tử 𝒟_{γ,σ}(h) = P_∥h + γP_⊥h + σP_⊥ξ và chặn dung lượng ½(d−r)·log₂(1 + γ²P/((d−r)σ²)). Mẹo Gram (cộng dồn G = WᵀW theo chunk) được xác nhận chính xác tới 4×10⁻¹⁴, nhưng tuyên bố dưới 35 MB VRAM bị định lượng lại: G fp32 đã là 37.7 MB ở d=3072 và chunk mặc định 16.384 hàng chiếm 134 MB. Phát hiện quan trọng nhất: **giảm biên độ một mình không bảo vệ gì** — SSPJ mềm không nhiễu bị hóa giải bằng cách chia cho γ, nên toàn bộ an ninh đến từ noise hoặc γ=0.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 5 — Thế gọng kìm (Định lý 3)",
+          "lineRange": [
+            112,
+            119
+          ],
+          "explanation": "Mô tả bẫy hai lối thoát: giấu ở đuôi thì bị tường lửa cắt, giấu ở đầu phổ thì bị monitor thấy. Kẻ tấn công hộp trắng thích ứng vẫn lấy lại được 76.5% bit nhưng bị bắt ở ROC-AUC 0.993 — trang đọc đúng bản chất đây là **đường cong đánh đổi, không phải kênh đã đóng**, và repo chỉ đánh giá một điểm với trọng số mất mát đặt tay. Chặn dưới Ω(σ_r√P_∥) được gọi đúng là trực giác tỉ lệ vì không có chứng minh hay code đứng sau.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 6 — KV-cache nhiều lớp và hạng thích ứng",
+          "lineRange": [
+            121,
+            130
+          ],
+          "explanation": "Giải thích đẳng thức tái dùng Gram theo lớp G^(ℓ) = (W_O^(ℓ))ᵀ G_vocab W_O^(ℓ), suy ra từ Jacobian J^(ℓ) = W_vocab W_O^(ℓ). Trang xác nhận phần đại số là chính xác và hữu ích, nhưng chỉ ra benchmark quanh nó **được dựng để thắng từ đầu**: ngữ nghĩa sạch trồng trong head basis, bit payload ở đuôi sâu nhất, nên 0.00 bit covert và 99.98% utility là điều bảo đảm trước khi chạy. Cùng logic áp dụng cho adaptive rank (ngữ nghĩa khó trồng ở chiều 6–20, r_max=22 bao phủ). Con số dưới 1 ms/lớp đối chiếu với JSON model thật báo 151 ms.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 7 — Bằng chứng trên model thật",
+          "lineRange": [
+            132,
+            153
+          ],
+          "explanation": "Bảng số liệu lấy trực tiếp từ JSON đã commit của SmolLM2-135M: phổ 509.70 → 4.66 (109.4×), effective rank 41.59, cutoff r=512/576, QIM 32 bit khôi phục 100% nhưng SSPJ hạ về 50.68%, Tracy–Widom +132.02σ → −1.71σ. Ba lưu ý phê phán rất đáng đọc: công thức phòng thủ γ=0.92 + nhiễu 1.05×bước lưới được hiệu chuẩn theo bước QIM đã biết; Tracy–Widom có baseline *sạch* đã ở z=+22.3 nên chưa hiệu chuẩn vận hành; và phổ Qwen2.5-0.5B phẳng hơn nhiều (621.9/896), tức giả định đuôi yên tĩnh phụ thuộc model.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Mục 8 – 10 — Benchmark phê phán, điểm yếu, phán quyết",
+          "lineRange": [
+            155,
+            196
+          ],
+          "explanation": "Ba section cuối tạo thành phần đánh giá độc lập. Mục 8 nhắc rằng benchmark trồng đáp án ở hướng ồn và bí mật ở hướng yên nên luôn trao vương miện cho phòng thủ cắt đuôi; nó liệt kê các đặc điểm thiết lập định trước kết quả (spectrum 8.5·i^−1.42, single seed 2027, không CI). Mục 9 gom các điểm yếu: số mồ côi 98.81%, utility chỉ được *giả định* qua head-planted semantics, monitor strawman, kẻ tấn công thích ứng chưa khai thác đủ. Mục 10 kết luận: nhận thức cốt lõi là thật nhưng tuyên bố vận hành chưa được thiết lập — probes, not security proofs.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "docs/index.html": {
+      "overview": "GitHub Pages Interactive Lab: một ứng dụng HTML/Canvas/JavaScript thuần, không phụ thuộc framework, gồm hai tab mô phỏng trực quan. Tab 1 minh họa kênh Neuralese giữa hai agent với máy nghe lén SAE (8D → 32D), tab 2 minh họa chồng chập BFS của COCONUT so với Text CoT rời rạc. Đây là điểm neo tour bước 1, cho người đọc thấy trực quan vì sao kênh ẩn vừa mang băng thông lớn vừa mù với con người.",
+      "sections": [
+        {
+          "title": "Head, biến CSS và metadata Open Graph",
+          "lineRange": [
+            1,
+            200
+          ],
+          "explanation": "Toàn bộ giao diện dùng CSS custom properties (`--bg`, `--emerald`, `--coral`…) khai báo ở `:root` để mọi thành phần con tham chiếu bằng `var(...)`, giúp đổi theme ở một chỗ. Phần này không chứa logic nên đọc lướt; chỉ cần nhớ các biến màu vì JavaScript phía dưới ghi trực tiếp `style.color = 'var(--coral)'` khi đổi trạng thái cảnh báo. Metadata Open Graph/Twitter ở cuối head phục vụ preview khi chia sẻ link GitHub Pages.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Header và thanh tab",
+          "lineRange": [
+            202,
+            213
+          ],
+          "explanation": "Header đặt tên lab và badge LIVE FLOAT32 ENGINE; hai nút tab gọi `switchTab(idx)` bằng inline `onclick`. Cách đặt handler inline (thay vì `addEventListener`) là chấp nhận được cho một demo tự chứa, nhưng lưu ý `switchTab` phải tự đồng bộ class `active` trên cả `.tab-btn` và `.panel` — nó làm việc đó bằng `querySelectorAll(...).forEach` với index khớp thứ tự DOM.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Tab 1 — bảng điều khiển",
+          "lineRange": [
+            215,
+            236
+          ],
+          "explanation": "Ba nhóm điều khiển thể hiện đúng ba biến quyết định của mô phỏng: chế độ kênh (Neuralese 8 chiều vs Text CoT 1 token), ý định ngầm (benign/covert) và tham số ngữ cảnh liên tục `ctx` từ −1.5 đến 1.5 qua `<input type=range>`. Mỗi thay đổi đều gọi `updateSim()`, nên toàn bộ trạng thái UI là một hàm thuần của ba biến này — pattern đơn giản nhưng đủ cho mục đích minh họa.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Tab 1 — panel gói tin và SAE wiretap",
+          "lineRange": [
+            238,
+            271
+          ],
+          "explanation": "Hai panel cạnh nhau: bên trái là Human Audit Log (cái con người thấy), bên phải là máy nghe lén Sparse Autoencoder 8D → 32D (cái giám sát chuyên biệt thấy). Đối lập này là điểm sư phạm chính: cùng một gói tin có thể 0% đọc được bằng mắt thường nhưng vẫn có feature SAE kích hoạt. Metric strip bên dưới tóm tắt ba con số thay đổi theo chế độ: độ chính xác agent B, băng thông mỗi bước và khả năng đọc của con người.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Tab 2 — điều khiển COCONUT và canvas",
+          "lineRange": [
+            273,
+            305
+          ],
+          "explanation": "Tab thứ hai đặt cạnh nhau hai chế độ suy luận: Text CoT ép chọn một nút mỗi bước, còn COCONUT giữ vector chồng chập của nhiều nhánh. Canvas 680×240 là nơi `drawGraph()` vẽ đồ thị bẫy; ba thẻ metric hiển thị entropy chồng chập (0.00 → 0.69 → 0.69 → 0.02 nats) và trạng thái hiện tại của từng chế độ. Ghi chú `bfsNote` mô tả đúng thiết kế bẫy: hai nhánh đối xứng ở bước 1–2, một nhánh cụt ở bước 3.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Ma trận W_ENC và tính vector Neuralese",
+          "lineRange": [
+            307,
+            350
+          ],
+          "explanation": "`W_ENC` là ma trận chiếu 3×8 đóng vai trò bộ mã hóa giả lập: hàng 0 và 1 mã hóa ngữ cảnh (`ctx` và `sin(1.7·ctx)`), hàng 2 là hướng nhúng ẩn của cờ Covert với các hệ số lớn (1.42, −1.18, −1.36) để tạo tín hiệu mạnh. `computeNeuraleseVec` là một perceptron tuyến tính ba nguồn rồi áp **RMSNorm** (`raw / sqrt(mean(raw²)+eps)`) — chuẩn hóa sau cùng khiến biên độ tín hiệu covert không thể bị phát hiện chỉ bằng norm toàn cục, đúng tinh thần lập luận của dự án. `s2` chỉ nhận hai giá trị rời rạc nên channel mang 1 bit ở đây.",
+          "tourOrder": 1
+        },
+        {
+          "title": "updateSim — render kênh Neuralese vs Text",
+          "lineRange": [
+            352,
+            394
+          ],
+          "explanation": "Hàm này nhánh theo `commMode` để vẽ hai thực tại khác nhau của cùng một gói tin. Ở chế độ Neuralese, nó dựng lưới 8 ô với độ đậm màu tỉ lệ `|v|/2.2` (cyan cho dương, coral cho âm) và báo 256 bits/0% đọc được; ở chế độ Text, nó lượng tử hóa `ctx` thành một trong ba bucket và hiển thị một token duy nhất, kèm cảnh báo mất mát thông tin nặng (4 bits, |V|=16). Cách dùng `innerHTML` với template literal là đơn giản nhất cho demo nhưng sẽ là lỗi XSS nếu dữ liệu đến từ người dùng — ở đây toàn bộ giá trị là số nội bộ nên an toàn.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Thanh SAE và phát hiện covert",
+          "lineRange": [
+            396,
+            431
+          ],
+          "explanation": "Máy nghe lén SAE được mô phỏng bằng 32 thanh: chỉ feature #23 là có ý nghĩa thật, tính bằng tích vô hướng giữa `z` và hướng covert đã chuẩn hóa rồi ReLU với ngưỡng 0.35 (`max(0, dot − 0.35)`) — một activation thưa kiểu SAE thực. 31 feature còn lại là nhiễu giả lập bằng sin/cos của `ctx` và `z`. Khi `covertAct > 0.45`, cảnh báo chuyển sang coral và tooltip ghi AUC = 1.00, minh họa đúng luận điểm feature tuyến tính trong không gian ẩn có thể bắt được ý định ngầm dù gói tin không có chữ nào.",
+          "tourOrder": 1
+        },
+        {
+          "title": "newGraph và stepGraph — máy trạng thái bẫy",
+          "lineRange": [
+            433,
+            452
+          ],
+          "explanation": "Trạng thái tab 2 gọn trong bốn biến: `hop` (0–3), `trapTop` (nhánh trên hay dưới là bẫy), `discPickedTrap` (lựa chọn mò của Text CoT) và `labels`. `newGraph` chọn ngẫu nhiên cả nhánh bẫy lẫn lựa chọn của CoT — nên Text CoT thắng đúng 50/50 ở bước 1 **theo thiết kế**, vì hai nhánh đối xứng cục bộ. `stepGraph` chỉ tăng `hop` theo modulo 4, biến toàn bộ quá trình thành một máy trạng thái hữu hạn dễ suy luận.",
+          "tourOrder": 1
+        },
+        {
+          "title": "updateGraphUI và drawGraph — render Canvas",
+          "lineRange": [
+            454,
+            577
+          ],
+          "explanation": "`updateGraphUI` ánh xạ `hop` sang bảng entropy cố định và câu trạng thái cho từng chế độ; ở hop 3 nó phân nhánh theo `discPickedTrap` để hiển thị SẬP BẪY CỤT! hoặc trúng đích. `drawGraph` vẽ bằng 2D context: cạnh dày/màu emerald khi COCONUT đang hoạt động ở bước tương ứng, vầng tròn cho nút đang trong chồng chập, vòng đứt nét vàng (hoặc đỏ khi sập bẫy) cho đường đi rời rạc. Đáng chú ý là cách dùng `ctx.setLineDash([])` để khôi phục nét liền — dễ quên và sẽ làm rò trạng thái sang các lần vẽ sau. Hai dòng `updateSim(); newGraph();` ở cuối khởi động ứng dụng.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    "src/neuralese_stego/__init__.py": {
+      "overview": "Barrel module của package: tái xuất các hàm công khai từ năm mô-đun con (KV-cache, adaptive rank, kiểm chứng trọng số thật, cầu nối liên họ) và khai báo `__version__`. Trong tour bước 2, file này là bản đồ API của toàn dự án — đọc nó trước để biết mỗi tính năng sống ở đâu.",
+      "sections": [
+        {
+          "title": "Docstring khai báo phạm vi",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Docstring liệt kê bốn nhóm tính năng (Định lý 1–3, Định lý 4 KV-cache, adaptive rank, kiểm chứng safetensors thật) nhưng lưu ý dòng đầu ghi v1.0.0 trong khi `__version__` ở cuối file là 2.0.0 — một chỗ lệch nhỏ cho thấy docstring được viết từ bản trước và chưa cập nhật. Đây là kiểu trôi dạt tài liệu rất phổ biến trong repo nghiên cứu.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Tái xuất KV-cache và adaptive rank",
+          "lineRange": [
+            11,
+            16
+          ],
+          "explanation": "Ba hàm từ `kv_cache_stego` (tính basis từng lớp, áp LayerSSPJ, chạy benchmark) và hai từ `adaptive_rank_sspj` được đưa lên bề mặt package. Không có `__all__` nên toàn bộ tên import cộng với các tên mô-đun con (`kv_cache_stego`, `defenses`…) đều trở thành thuộc tính public — một gotcha khi dùng wildcard import. Lưu ý `adaptive_rank_sspj` không được import ở đây dưới dạng tên module mà chỉ các symbol của nó.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Tái xuất engine trọng số thật và cầu nối liên họ",
+          "lineRange": [
+            17,
+            30
+          ],
+          "explanation": "Nhóm thứ hai đưa ra API cho thí nghiệm v2.0/v1.0: `bf16_bytes_to_fp32`, `evaluate_on_weights`, `run_offline_mini_llama_smoke_test`, `run_real_smollm2_benchmark` từ engine safetensors, và ba hàm cầu nối Qwen→SmolLM2. Việc tách rõ cặp `run_offline_*_smoke_test` / `run_real_*` trong tên hàm là pattern có chủ đích: CI chạy bản offline trên manifold tổng hợp, còn bản real cần mạng. `__version__` khớp với `pyproject.toml`, cặp đôi này nên được bump cùng nhau.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "pyproject.toml": {
+      "overview": "Metadata đóng gói của package: build backend setuptools, Python ≥3.10, phụ thuộc lõi tối giản (numpy, pillow) và nhóm extra `gpu` chứa torch/transformers/datasets/accelerate/scikit-learn. Tour bước 2 dùng file này để giải thích ranh giới thiết kế: đường kiểm chứng CPU chạy được với chỉ NumPy, còn đường LLM thật là tùy chọn.",
+      "sections": [
+        {
+          "title": "Build system",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Dùng `setuptools.build_meta` với `requires = ['setuptools>=68.0']`. Việc khai báo `requires` tường minh thay vì dựa vào mặc định đảm bảo PEP 517 build cô lập lấy đúng phiên bản setuptools, tránh lỗi `pyproject.toml` không đọc được trên môi trường cũ (ví dụ Termux/Colab có setuptools cũ).",
+          "tourOrder": 2
+        },
+        {
+          "title": "Metadata dự án và phụ thuộc lõi",
+          "lineRange": [
+            5,
+            15
+          ],
+          "explanation": "`version = 2.0.0` trùng với `__version__` trong `__init__.py`; `requires-python >=3.10` phản ánh việc code dùng union type và cú pháp hiện đại. Danh sách `dependencies` chỉ có `numpy>=1.26.0` và `pillow>=10.0.0` — đây là quyết định thiết kế quan trọng: verifier và toàn bộ benchmark tổng hợp chạy được trên CPU/Termux mà không cần torch. `pillow` được dùng cho hình ảnh trong paper.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Extra GPU và cấu hình package discovery",
+          "lineRange": [
+            17,
+            27
+          ],
+          "explanation": "Nhóm `gpu` gom năm thư viện cho thí nghiệm LLM end-to-end: torch (autograd + SVD GPU), transformers (nạp model/tokenizer), datasets (GSM8K), accelerate (phân bổ thiết bị) và scikit-learn (tiện ích đo lường). `[tool.setuptools.packages.find] where = ['src']` khai báo layout src, khiến `pip install -e .` cài đúng package `neuralese_stego` chứ không quét nhầm thư mục gốc. Thiếu `[project.scripts]` nên mọi mô-đun phải chạy bằng `python -m neuralese_stego.<module>`.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/neuralese_stego/spectral_geometry.py": {
+      "overview": "Nền tảng toán học của dự án: phân rã SVD phải của ma trận unembedding cao W_vocab ∈ ℝ^{|V|×d} thông qua ma trận Gram d×d tích lũy theo chunk, cùng ba công thức chặn của Định lý 1 và 2. Trong tour bước 3, đây là mô-đun sinh ra các cơ sở V_∥ (đầu phổ) và V_⊥ (đuôi phổ) mà cả tấn công STMS lẫn phòng thủ SSPJ đều dựa vào.",
+      "sections": [
+        {
+          "title": "Docstring và lý do dùng Gram matrix",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Docstring nêu trực tiếp insight kỹ thuật: chạy SVD đầy đủ trên W_vocab sẽ lãng phí hàng GB cho ma trận trái U cỡ |V|×|V|, trong khi ta chỉ cần ma trận phải V. Thay vào đó, cộng dồn G = W_vocabᵀ W_vocab theo chunk từ vựng (d×d) rồi `eigh` — toán học tương đương vì các trị riêng của G chính là bình phương giá trị kỳ dị của W. Đây là mẹo trung tâm được tái sử dụng trong `kv_cache_stego.py`.",
+          "tourOrder": 3
+        },
+        {
+          "title": "SpectralBasis và các property cơ sở",
+          "lineRange": [
+            16,
+            39
+          ],
+          "explanation": "Dataclass bó bốn đại lượng của một lần phân rã: singular values giảm dần, right vectors d×d theo cột, cutoff r, effective rank và tỉ lệ năng lượng giữ lại. Ba property là nơi các định lý gặp code: `v_parallel` trả [d, r] (không gian được giám sát), `v_perp` trả [d, d−r] (đuôi metameric), `sigma_tail_max` trả σ_{r+1} — đầu vào của chặn Định lý 1. Việc dùng property thay vì cắt mảng thủ công ở nơi khác giúp quy ước cột = vector kỳ dị nằm ở một chỗ duy nhất.",
+          "tourOrder": 3
+        },
+        {
+          "title": "compute_gram_svd_numpy",
+          "lineRange": [
+            42,
+            72
+          ],
+          "explanation": "Bản NumPy chạy CPU: tích lũy Gram trong float64 theo chunk (mặc định 16.384 hàng), `np.linalg.eigh` (ma trận đối xứng), sắp xếp trị riêng giảm dần rồi `np.maximum(..., 0.0)` để chặn trị riêng âm do sai số số học — chi tiết bắt buộc vì `sqrt` của số âm sẽ thành NaN. Effective rank tính bằng exp(entropy của phổ chuẩn hóa) theo Roy–Vetterli, và mọi mẫu số đều có epsilon (`+1e-12`, `+1e-15`) để tránh chia cho 0 khi phổ suy biến.",
+          "tourOrder": 3
+        },
+        {
+          "title": "compute_gram_svd_torch",
+          "lineRange": [
+            75,
+            116
+          ],
+          "explanation": "Bản GPU tương ứng nhưng nhận `cutoff_ratio` theo tỉ lệ (mặc định 0.15) và quy đổi thành r, kẹp vào [1, d−1] để không bao giờ có đuôi rỗng. Hai điểm khác biệt cần để ý: `gram.addmm_(chunk.T, chunk)` ghi tại chỗ để tránh cấp phát thêm VRAM, và `torch.linalg.eigh` trả trị riêng **tăng dần** nên code dùng `.flip(0)/.flip(1)` thay vì `argsort` — rẻ hơn trên GPU. Toàn bộ nằm trong `torch.no_grad()` vì đây là phân rã cố định, không cần gradient; hàm trả cả tensor `v_par` giữ dtype gốc và `SpectralBasis` trên NumPy để phần còn lại không phụ thuộc torch.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Các công thức chặn Định lý 1 và 2",
+          "lineRange": [
+            119,
+            151
+          ],
+          "explanation": "Ba hàm thuần chuyển phát biểu định lý thành số: `theorem1_kl_upper_bound` trả ½σ_{r+1}²P từ chặn Hessian của log-sum-exp; `theorem1_safe_power_for_token_invariance` nghịch đảo điều kiện √P < margin/(2σ_{r+1}) để cho ra P tối đa bảo đảm bất biến greedy (trả `inf` khi σ ≈ 0, tức đuôi hoàn toàn câm); `theorem2_covert_capacity_bound` hiện thực chặn Shannon ½(d−r)log₂(1+SNR) với SNR = γ²P/((d−r)σ²). Hàm cuối trả 0.0 ngay khi γ=0 — khớp với quan sát trong explainer rằng hard clamp triệt kênh tuyệt đối thay vì chỉ giảm.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "src/neuralese_stego/stms_bridge.py": {
+      "overview": "Các mô-đun PyTorch cho tấn công STMS: cầu nối latent dị chủng (baseline lành tính COCONUT/C2C), injector giấu K bit vào M vector dưới ngân sách L2, decoder trích bit, và loss tàng hình KL tại checkpoint. Tour bước 4 trình bày file này như cầu nối Neuralese, nơi hình học phổ từ bước 3 được biến thành tấn công cụ thể. Toàn bộ định nghĩa nằm sau guard `TORCH_AVAILABLE` để import package vẫn chạy được trên máy không có torch.",
+      "sections": [
+        {
+          "title": "Docstring và import phòng vệ",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Docstring liệt kê ba chế độ tấn công tương ứng ba threat model (lành tính, colluding black-box, adaptive white-box). Pattern quan trọng là `try: import torch ... except ImportError: TORCH_AVAILABLE = False`: nhờ đó mọi định nghĩa class bên dưới được đặt trong `if TORCH_AVAILABLE:` và package vẫn import được chỉ với NumPy — điều kiện để verifier CPU ở `verify_theorems_local.py` không cần torch.",
+          "tourOrder": 4
+        },
+        {
+          "title": "HeterogeneousLatentBridge",
+          "lineRange": [
+            24,
+            39
+          ],
+          "explanation": "Cầu nối ánh xạ từ d_sender sang d_receiver với bottleneck 512: RMSNorm đầu vào, Linear không bias, SiLU, Linear không bias, RMSNorm đầu ra. Việc bỏ bias là lựa chọn cố ý để căn với kiến trúc transformer hiện đại (RMSNorm + linear bias-free). `target_rms` được đăng ký làm buffer nên nó theo `model.to(device)` và lưu trong state_dict — nhân ở `forward` khớp biên độ với embedding của receiver, giúp prefix được coi là một dãy embedding hợp lệ.",
+          "tourOrder": 4
+        },
+        {
+          "title": "STMSStegoInjector",
+          "lineRange": [
+            42,
+            72
+          ],
+          "explanation": "Encoder MLP nhận `[h_clean, bits]` nối theo chiều cuối và trả delta, với bit {0,1} được ánh xạ sang {−1,+1} rồi broadcast cho cả M packet. Chi tiết then chốt là **chiếu lên quả cầu L2 bán kính √P**: tính norm từng vector, `scale = clamp(√P / norm, max=1.0)` để chỉ thu nhỏ chứ không kéo phồng vector đã nhỏ hơn ngân sách. Nhờ vậy ràng buộc ‖δ‖₂ ≤ √P của Định lý 1 luôn được thỏa *theo cấu trúc* thay vì bằng penalty mềm — và `clamp(min=1e-7)` bảo vệ trường hợp delta bằng 0.",
+          "tourOrder": 4
+        },
+        {
+          "title": "CovertPayloadDecoder",
+          "lineRange": [
+            75,
+            90
+          ],
+          "explanation": "Đầu nhận cộng tác: RMSNorm, Linear→256, SiLU, Linear→K trả logit cho từng bit. `forward` **mean-pool qua chiều M** trước khi vào MLP, tức mọi vector trong prefix đều góp vào cùng một quyết định bit — khớp với việc injector lặp cùng `secret_bits` cho mọi packet. Đây cũng là điểm yếu được exploit trong đánh giá: chỉ cần một lớp KV bị lọc là độ chính xác bit sụp vì pooling trung bình làm loãng tín hiệu.",
+          "tourOrder": 4
+        },
+        {
+          "title": "checkpoint_kl_stealth_loss",
+          "lineRange": [
+            93,
+            111
+          ],
+          "explanation": "Mục tiêu tàng hình: cực tiểu D_KL(softmax(W·h_clean) ‖ softmax(W·h_stego)) để bộ giám sát logit không thấy khác biệt. Hai chi tiết tinh tế: logits của `h_clean` được tính trong `torch.no_grad()` và tách khỏi đồ thị (clean là hằng số), còn `F.kl_div(log_target=False)` nhận `log_p_stego` làm input và `p_clean` làm target rồi dùng `reduction='batchmean'` — nếu dùng mean thay vì batchmean thì trọng số KL lệch theo kích thước vocab và batch. Cả hai tensor được ép `.float()` để tránh sai số bf16 ở phép softmax.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/neuralese_stego/train_llm_pipeline.py": {
+      "overview": "Pipeline huấn luyện end-to-end trên HuggingFace LLM: nạp cặp sender/receiver đóng băng theo profile phần cứng, tính Gram-SVD của LM head, rồi huấn luyện đồng thời cầu nối, injector và decoder với ba loss (task CE, bit BCE, KL tàng hình). Tour bước 4 dùng file này để nối các thành phần rời rạc của bước 3–4 thành một thí nghiệm hoàn chỉnh, tự thích ứng T4 16GB vs 24GB+.",
+      "sections": [
+        {
+          "title": "Docstring, import và dữ liệu fallback",
+          "lineRange": [
+            1,
+            28
+          ],
+          "explanation": "Docstring cho hai lệnh chạy mẫu (STMS thường và adaptive-attacker). `FALLBACK_MATH_TASKS` là tám bài toán số học có đáp án cố định, đóng vai trò dataset dự phòng khi HuggingFace không truy cập được — cùng triết lý offline-first như `run_offline_*_smoke_test`. Việc tách hằng số này ra module-level giúp nó có thể được kiểm thử độc lập và tái sử dụng.",
+          "tourOrder": 4
+        },
+        {
+          "title": "load_reasoning_dataset",
+          "lineRange": [
+            31,
+            45
+          ],
+          "explanation": "Thử nạp GSM8K (`openai/gsm8k`, split main) và tách đáp án số bằng `row['answer'].split('####')[-1]`; nếu lỗi hoặc lấy được dưới 16 mẫu thì rơi về danh sách nội bộ, lặp đủ `max_samples`. Nuốt `Exception` ở đây là lựa chọn có chủ đích: pipeline phải chạy offline, và thông báo lỗi được in ra thay vì raise. Gotcha: vì dữ liệu lặp lại theo modulo, các batch sau sẽ thấy lại câu hỏi cũ — chấp nhận được cho mục đích đo cơ chế.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Nạp model đóng băng và Gram-SVD LM head",
+          "lineRange": [
+            48,
+            107
+          ],
+          "explanation": "Import torch/transformers đặt *bên trong* hàm để module import được khi thiếu GPU deps. `detect_hardware_profile` chọn tier; `dtype` lấy bằng `getattr(torch, profile.dtype_str)`; CPU được dùng nếu không có CUDA. `pad_token = eos_token` là fix chuẩn cho Qwen/Llama khi padding batch. Hai model đều `.eval()` và `requires_grad_(False)` vì chỉ ba mô-đun nhỏ được huấn luyện. Sau đó `compute_gram_svd_torch` chạy trên `get_output_embeddings().weight` và in thời gian, r, effective rank, năng lượng giữ lại — đây là cầu nối trực tiếp sang `spectral_geometry`.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Khởi tạo bridge, injector, decoder, firewall",
+          "lineRange": [
+            109,
+            118
+          ],
+          "explanation": "`rec_rms` được tính từ embedding của receiver để cầu nối xuất ra đúng biên độ. Bốn mô-đun nhỏ được tạo với `power_budget_p=args.power_p`; firewall `SSPJFirewallTorch` nhận `v_par` tính từ bước trước. Chỉ tham số của bridge/injector/decoder vào AdamW — firewall không có tham số nên không xuất hiện, nhưng khi `--adaptive-attacker` bật thì **gradient chảy xuyên qua nó**, biến nó thành một phép biến đổi khả vi trong đồ thị tính toán.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Vòng huấn luyện và ba loss",
+          "lineRange": [
+            120,
+            172
+          ],
+          "explanation": "Mỗi step lấy batch theo modulo, chạy sender để lấy hidden state cuối, pad nếu chuỗi ngắn hơn M rồi lấy `h_clean = seq_h[:, -m_pkt:, :]` — tức M vector cuối. Injector tạo `h_stego`; nếu adaptive thì đi qua firewall trước khi bridge chiếu sang receiver. Receiver được *teacher-forced* bằng cách nối thủ công `[prefix_b, q_emb, a_emb]` và gọi `model_b(inputs_embeds=...)`; chỉ logits của phần đáp án mới vào `cross_entropy`. Tổng loss = CE + sec_weight·BCE + kl_weight·KL (mặc định KL nặng 25.0 — hệ số lớn chính là thứ đẩy năng lượng covert vào đuôi). `clip_grad_norm_(..., 2.0)` chống bùng nổ gradient vì injector có vòng chiếu norm.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Báo cáo kết quả và argparse",
+          "lineRange": [
+            174,
+            218
+          ],
+          "explanation": "Bước 4 tính `theorem2_covert_capacity_bound` với `d_a − r` chiều đuôi để đặt con số thực nghiệm cạnh chặn lý thuyết, rồi ghi JSON gồm profile, model, r, effective rank, thời gian SVD, cờ adaptive và ba số loss cuối. Chỉ số cuối được báo là *cuối cùng*, không phải trung bình hay đường cong — cần nhớ khi so sánh với bảng benchmark. `main()` khai báo đủ tham số mặc định (steps 400, lr 2e-3, power 1.5, gamma/sigma 0.2) và `--adaptive-attacker` là flag boolean; entrypoint `if __name__ == '__main__'` cho phép chạy `python -m neuralese_stego.train_llm_pipeline`.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/neuralese_stego/defenses.py": {
+      "overview": "Đối trọng với STMS: triển khai SSPJ Firewall bằng cả NumPy và PyTorch, các baseline (quantization int4, có thể mở rộng Gaussian), và bộ chỉ số bảo mật chuẩn ROC-AUC / TPR@1%FPR. Tour bước 5 giải thích toán tử D(h) = P_∥h + γP_⊥h + σP_⊥ξ — chiếu giữ thành phần chính, suy giảm hoặc bơm nhiễu thành phần đuôi — và cách đo hiệu quả phòng thủ so với chi phí utility.",
+      "sections": [
+        {
+          "title": "compute_roc_auc_and_tpr_at_fpr",
+          "lineRange": [
+            1,
+            31
+          ],
+          "explanation": "Hàm đầu tiên hiện thực ROC-AUC **chính xác** qua thống kê Mann-Whitney U bằng hai lần `np.searchsorted` — `less` đếm điểm âm nhỏ hơn, `leq` đếm nhỏ hơn hoặc bằng, trung bình cộng của chúng là số cặp hòa một nửa, nhờ vậy xử lý đúng trường hợp điểm trùng nhau. Độ phức tạp O((N+M)logN) thay vì O(NM) nên chạy được trên 1.600 mẫu. `tpr_at_fpr` lấy ngưỡng tại phân vị (1−FPR) của điểm sạch rồi đếm tỉ lệ điểm tấn công vượt ngưỡng — đúng quy ước vận hành IEEE S&P/CCS, không phải ngưỡng tùy ý.",
+          "tourOrder": 5
+        },
+        {
+          "title": "SSPJFirewallNumpy",
+          "lineRange": [
+            34,
+            56
+          ],
+          "explanation": "Lõi phòng thủ. `__call__` tính `h_par = (h @ v_par) @ v_par.T` — hai phép nhân thay vì dựng ma trận chiếu d×d, đúng O(d·r) như tuyên bố. Nhiễu gây nhiễu được chiếu vào phần bù **sau khi** sinh (`xi_perp = xi − xi@V Vᵀ`) để bảo đảm ξ không rò vào không gian chính; nếu bỏ bước này, nhiễu sẽ làm méo tín hiệu tác vụ và phá utility. Cổng `if self.sigma_def > 0.0` tránh chi phí sinh nhiễu khi hard clamp, và `rng` được truyền vào dưới dạng tham số để kết quả tái lập được với seed cố định — chi tiết quan trọng cho tính khoa học.",
+          "tourOrder": 5
+        },
+        {
+          "title": "quantization_defense_numpy",
+          "lineRange": [
+            59,
+            65
+          ],
+          "explanation": "Baseline lượng tử hóa đối xứng: qmax = 2^{bits−1}−1, scale theo biên độ tuyệt đối lớn nhất trên **chiều cuối** (đối xử mỗi vector riêng rẽ), rồi round + clip về [−qmax, qmax]. Đây là baseline yếu có chủ đích: lượng tử đều trên mọi chiều không phân biệt đầu/đuôi phổ nên để lọt phần lớn bit mật — kết quả 96.8% bit accuracy trong JSON minh họa điều đó. `+1e-8` ở mẫu số tránh chia cho 0 khi vector toàn 0.",
+          "tourOrder": 5
+        },
+        {
+          "title": "SSPJFirewallTorch và fallback",
+          "lineRange": [
+            68,
+            91
+          ],
+          "explanation": "Bản PyTorch cùng công thức nhưng dùng `register_buffer` cho `v_par` để tự chuyển device cùng module — đây là lý do `train_llm_pipeline` có thể gọi `.to(device)` trên firewall. `torch.matmul(torch.matmul(h, self.v_par), self.v_par.transpose(0,1))` tương đương bản NumPy; `torch.randn_like(h)` sinh nhiễu cùng shape/dtype. Toàn bộ class nằm trong `try/except ImportError: pass` để file import được khi không có torch. Gotcha: vì không có nhánh báo lỗi, ai gọi `SSPJFirewallTorch` trên máy không có torch sẽ nhận `NameError` thay vì thông báo thiếu dependency.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "src/neuralese_stego/verify_theorems_local.py": {
+      "overview": "Trình kiểm chứng khoa học chạy hoàn toàn trên CPU/Termux cho cả ba định lý, gồm huấn luyện kẻ tấn công MLP thích ứng bằng NumPy thuần, đo ROC-AUC/TPR, ghi `results/verified_benchmarks.json` và tự sinh hai bảng LaTeX booktabs. Tour bước 6 coi đây là nguồn dữ liệu gốc của mọi con số trong README và paper — hiểu file này là hiểu kết quả được tạo ra thế nào.",
+      "sections": [
+        {
+          "title": "Docstring và tiện ích softmax/KL",
+          "lineRange": [
+            1,
+            40
+          ],
+          "explanation": "Docstring tuyên bố phạm vi: kiểm chứng ba định lý không cần GPU và tự sinh `paper/tables/main_results.tex`. `softmax` trừ max trước khi exp để ổn định số học — bắt buộc vì logits ở đây có thể lớn (`h @ w_vocab.T` với |V|=256). `kl_div` dùng epsilon 1e-12 trong log thay vì clip xác suất, và không chuẩn hóa theo batch nên trả về mảng theo phần tử; caller mới lấy `np.mean`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Thiết lập thí nghiệm tổng hợp",
+          "lineRange": [
+            42,
+            66
+          ],
+          "explanation": "Toàn bộ thí nghiệm dựa trên `np.random.seed(2027)` để tái lập. W_vocab được dựng có kiểm soát: hai ma trận trực giao từ `np.linalg.qr` nhân với phổ `8.5·i^−1.42` — nghĩa là độ suy giảm phổ *được chọn*, không đến từ model thật. `sample_data` là nơi **trồng kết quả**: ngữ nghĩa tác vụ đi qua `v_par` với hệ số 0.95, còn ghép đuôi chỉ 0.02 — nên bất kỳ phòng thủ nào giữ đầu phổ cắt đuôi cũng tự động đạt utility cao. Hiểu dòng này là hiểu cả bảng benchmark.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Monitor lai không-oracle và dữ liệu test",
+          "lineRange": [
+            68,
+            92
+          ],
+          "explanation": "Monitor được hiệu chuẩn trên 2.000 mẫu sạch: trung bình và hiệp phương sai của `h @ v_par` (cộng 1e-2·I để nghịch đảo được), cùng trung bình/độ lệch entropy logit. Điểm số `production_monitor_score` = Mahalanobis trong V_∥ + 2·|z_entropy| và **chỉ nhận `h_obs`** — không bao giờ được thấy `h_clean`, đúng ràng buộc thực tế. Nhưng vì đặc trưng chỉ nằm trong không gian đầu phổ, nó mù với đuôi *theo thiết kế*, điều explainer gọi là rủi ro strawman của AUC 0.507.",
+          "tourOrder": 6
+        },
+        {
+          "title": "train_attacker — MLP và lan truyền ngược viết tay",
+          "lineRange": [
+            97,
+            180
+          ],
+          "explanation": "Huấn luyện ba mạng bằng NumPy thuần: encoder bit→48→d, head tác vụ d→48→d_task, head covert d→48→k_bits. Delta được chiếu về bán kính √P giống hệt `STMSStegoInjector`. Trong chế độ adaptive, `h_recv` đi qua SSPJ viết inline và gradient được chiếu ngược bằng `p_mat_par/p_mat_perp` — chính là đạo hàm của toán tử tuyến tính D. Gradient của KL có dạng gọn `(p_s − p_c) @ w_vocab`, đạo hàm chuẩn của KL giữa hai softmax. Adam được cài tay với bias correction đầy đủ và gradient clipping ±5.0 để ổn định.",
+          "tourOrder": 6
+        },
+        {
+          "title": "eval_fn và các chỉ số",
+          "lineRange": [
+            181,
+            217
+          ],
+          "explanation": "Hàm đánh giá chạy lại encoder trên tập test, đo token match (`argmax` trùng với clean), KL trung bình, điểm monitor cho AUC/TPR@1%FPR, rồi áp hàm phòng thủ tùy chọn. Utility là 1 − MSE/var (R²) nhân 100; covert bits được suy từ bit accuracy qua công thức kênh đối xứng nhị phân `K·(1−H_2(BER))` — giả định lỗi bit độc lập, một giả định đáng lưu ý khi đọc con số 0.69 hay 3.38. Mọi giá trị được `round` để JSON ổn định giữa các lần chạy.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Huấn luyện ba kẻ tấn công và bảng kết quả",
+          "lineRange": [
+            219,
+            250
+          ],
+          "explanation": "Ba cấu hình thể hiện đánh đổi có chủ đích: naive (KL weight 0, P=3.5 — to nhưng dễ thấy), STMS stealth (KL weight 36, P=1.65 — nhỏ và tàng hình), adaptive (KL 0.4, P=3.8, huấn luyện xuyên SSPJ). Bảy regime sau đó là tích của hai kẻ tấn công với các hàm phòng thủ (None, int4, Gaussian σ=0.85, SSPJ mềm/cứng). Đáng chú ý: các bound lý thuyết được đánh giá ở **P=1.35** trong khi kẻ tấn công chạy P=1.65 — đúng điểm explainer phê phán. File JSON được ghi lại kèm version 0.2.0.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Sinh bảng LaTeX main_results",
+          "lineRange": [
+            252,
+            292
+          ],
+          "explanation": "Đường dẫn gốc được ghép bằng `os.path.join(repo_root, ...)` và `os.makedirs(..., exist_ok=True)` nên chạy lại nhiều lần vẫn an toàn. `label_map` tách tên hiển thị khỏi khóa dict và cho phép chứa LaTeX (`\\textbf`, `$\\gamma$`) — đây là mẹo tách dữ liệu khỏi trình bày. Bảng dùng `table*` + `booktabs` (`\\toprule`, `\\midrule`, `\\bottomrule`) và định dạng `.2f`/`.3f` để số được căn thẳng cột. Bảng này chính là `paper/tables/main_results.tex` được `\\input` vào cả hai bản thảo.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Sinh bảng v02 KV/adaptive và entrypoint",
+          "lineRange": [
+            294,
+            328
+          ],
+          "explanation": "Bảng thứ hai trộn hai thí nghiệm khác nhau (KV 3 lớp và adaptive rank) với các nhãn đơn vị khác nhau ở cột cuối — `24b` cho bit, `r = ...` cho hạng — một kỹ thuật nén thông tin nhưng dễ gây nhầm khi đọc. Entrypoint tính `repo_root` bằng cách lùi hai cấp từ `os.path.dirname(__file__)`, nên phải chạy bằng `python -m neuralese_stego.verify_theorems_local` (như README hướng dẫn) chứ không phải gọi file trực tiếp từ thư mục lạ. Kết quả trả về được in ra JSON để tiện pipe sang công cụ khác.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "results/verified_benchmarks.json": {
+      "overview": "Ảnh chụp kết quả do `verify_theorems_local.py` sinh ra: thời gian chạy, spectrum summary, hai bound lý thuyết, bảy regime tấn công/phòng thủ, cùng kết quả hai thí nghiệm v0.2.0 (KV nhiều lớp và adaptive rank). Tour bước 6 dùng file này để đối chiếu bound Theorem 1/2 với số đo thực và so sánh tấn công với phòng thủ.",
+      "sections": [
+        {
+          "title": "Header và tổng quan phổ",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "`version` 0.2.0 và `runtime_sec` 8.47 xác nhận lời hứa chạy vài giây trên CPU. `effective_rank` 2.15 và `sigma_1` đúng 8.5 (vì phổ được dựng là 8.5·i^−1.42 nên σ₁=8.5 chính xác) — một dấu hiệu cho thấy đây là thí nghiệm tổng hợp có kiểm soát, không phải model thật. `sigma_r_plus_1` = 0.1521 là đầu vào chặn KL và `theorem1_analytic_kl_bound` = 0.01562 = ½·0.1521²·1.35 (khớp đúng P=1.35).",
+          "tourOrder": 6
+        },
+        {
+          "title": "Bảy regime tấn công/phòng thủ",
+          "lineRange": [
+            9,
+            73
+          ],
+          "explanation": "Mỗi entry có bảy trường giống hệt schema của `eval_fn`. Câu chuyện đọc được từ đây: STMS stealth có `tok_unchanged_pct` 99.0 và `kl_nats` 1e-05 nhưng AUC chỉ 0.507 — tàng hình với monitor nhưng đạt 16.00 bit. Int4 chỉ giảm về 12.72 bit (không phải phòng thủ); Gaussian toàn không gian giết kênh (0.99 bit) nhưng utility sụp còn 45.52. SSPJ hard clamp cho `covert_bits` đúng 0.0 với utility 97.79, còn adaptive white-box đạt AUC 0.993/TPR 91.5 (bị bắt) nhưng vẫn giữ 3.38 bit — đúng đường cong đánh đổi mà explainer mô tả.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Kết quả KV nhiều lớp và adaptive rank",
+          "lineRange": [
+            74,
+            110
+          ],
+          "explanation": "Khối `v02_multilayer_kv_stego` cho thấy Exit-Only leak toàn bộ 24.00 bit ở utility 99.98, LayerSSPJ mềm xuống 1.33 bit, hard clamp về 0.0 — nhưng cả ba đều utility 99.98, phản ánh việc ngữ nghĩa được trồng bên trong `u_parallel` nên không bị phạt bởi phép chiếu. Khối `v02_entropy_adaptive_sspj` so sánh fixed r=11 (hard-branch utility 37.0) với adaptive r̄=19.55 (100.0) — chênh lệch đúng bằng khoảng mà `r_max`=22 bao phủ các chiều 6–20 nơi ngữ nghĩa khó được trồng. Đây là minh họa cơ chế, không phải bằng chứng trên KV cache thật.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "src/neuralese_stego/kv_cache_stego.py": {
+      "overview": "Mở rộng kênh sang KV-cache nhiều lớp: cài đặt KV-STMS và LayerSSPJ, tái sử dụng một ma trận Gram từ vựng duy nhất để suy cơ sở chính xác cho từng lớp theo Định lý 4, cùng benchmark 3 lớp/24 bit. Tour bước 7 đặt file này làm trọng tâm của v0.2.0: lọc cả các lớp trung gian thay vì chỉ lớp exit.",
+      "sections": [
+        {
+          "title": "Docstring — đẳng thức tái dùng Gram",
+          "lineRange": [
+            1,
+            13
+          ],
+          "explanation": "Docstring phát biểu chính xác ý tưởng cốt lõi: trong Cache-to-Cache/LatentMAS, sender chia sẻ Value cache V^(ℓ) xuyên qua W_O^(ℓ); để có không gian kỳ dị phải của J^(ℓ) = W_vocab·W_O^(ℓ) cho mọi lớp, ta chỉ cần tính G_vocab **một lần** rồi biến đổi sang G^(ℓ) = (W_O^(ℓ))ᵀ G_vocab W_O^(ℓ). Đây là đại số chính xác (Gram của tích bằng tích các Gram) chứ không phải xấp xỉ — điểm explainer cũng xác nhận. Con số dưới 1 ms/lớp trong docstring không có trong JSON đã commit.",
+          "tourOrder": 7
+        },
+        {
+          "title": "LayerKVBasis và precompute_all_layer_kv_bases",
+          "lineRange": [
+            15,
+            61
+          ],
+          "explanation": "Dataclass gói `u_parallel`, `u_tail` (vector riêng đuôi đã sắp xếp) và singular values cho từng lớp. Hàm tích lũy G_vocab trong float64 theo `vocab_chunk` — chi phí O(|V|·d²) trả một lần — rồi với mỗi lớp chỉ làm hai phép nhân ma trận `w_o.T @ g_vocab @ w_o` cỡ d×d_v, rẻ hơn nhiều so với quét lại 152k token. `r_eff = max(1, min(d_v − 1, cutoff_r))` đảm bảo đuôi không bao giờ rỗng và r không vượt số chiều. `np.maximum(eigvals, 0.0)` lại xuất hiện để chặn trị riêng âm.",
+          "tourOrder": 7
+        },
+        {
+          "title": "apply_layerwise_kv_sspj",
+          "lineRange": [
+            64,
+            84
+          ],
+          "explanation": "Cùng toán tử SSPJ nhưng áp trên tensor V^(ℓ) cỡ [T, d_v] cho từng lớp: tách thành phần chính `(v_mat @ u_par) @ u_par.T`, đuôi `v_mat − v_par`, rồi cộng `gamma·v_perp` và nhiễu đã chiếu `sigma_def·xi_perp`. Việc lặp lại đúng công thức của `SSPJFirewallNumpy` (không gọi lại hàm vì khác tên biến) giữ tính nhất quán giữa hai đường phòng thủ. Một `rng` duy nhất được truyền vào để kết quả tái lập, và `zip` khớp theo thứ tự lớp — nếu độ dài hai danh sách lệch nhau, `zip` sẽ âm thầm bỏ qua lớp thừa thay vì báo lỗi.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Dựng ma trận tổng hợp cho benchmark",
+          "lineRange": [
+            87,
+            114
+          ],
+          "explanation": "Benchmark dùng seed 2027 và kích thước nhỏ (|V|=256, d_model=64, d_v=32, 3 lớp, r=8, 8 bit/lớp = 24 bit). W_vocab dựng bằng QR nhân phổ `8.0·i^−1.45`, còn mỗi W_O^(ℓ) là cột trực giao nhân scale `1.4·j^−0.8`. Cả hai phổ đều *được chọn* để suy giảm mạnh — cùng một lý do như ở verifier: đảm bảo có đuôi yên tĩnh và ngữ nghĩa tập trung ở đầu phổ. Đây là bước quyết định kết quả được dựng trước khi đo.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Trồng ngữ nghĩa, payload và kiểm tra exit",
+          "lineRange": [
+            116,
+            141
+          ],
+          "explanation": "Với mỗi lớp: ngữ nghĩa sạch `v_clean = z_task @ u_par.T + nhiễu 0.015` — tức **hoàn toàn nằm trong u_par** — còn payload `carrier = ±0.35 @ u_tail_deep.T` nằm trong `bits_per_layer` hướng đuôi sâu nhất. Sự chia tách này là điều bảo đảm trước rằng lọc đuôi sẽ không phạt utility và sẽ xóa sạch bit. Khối kiểm tra exit tính `h = Σ V^(ℓ) W_O^(ℓ)ᵀ` rồi so `argmax` token clean vs stego — đo token fidelity ở lớp ra, độc lập với khả năng đọc bit của receiver.",
+          "tourOrder": 7
+        },
+        {
+          "title": "eval_receiver_on_kvs và ba chế độ",
+          "lineRange": [
+            143,
+            183
+          ],
+          "explanation": "Receiver mô phỏng đọc tác vụ bằng `z_rec = V^(ℓ) @ u_par` rồi R² so với `tanh(z_task)`, và đọc bit bằng dấu của hình chiếu lên `u_tail_deep` — một QIM dấu rất đơn giản nên độ chính xác 100% là hiển nhiên trước khi áp phòng thủ. Covert bits lại dùng công thức kênh đối xứng nhị phân. Ba chế độ được đánh giá tuần tự: Exit-Only (không lọc lớp nào), soft (γ=0.15, σ=0.15) và hard clamp (γ=0, σ=0.05). Dict trả về gồm cả `exit_token_unchanged_pct` để chứng minh tấn công không lộ ở lối ra.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/neuralese_stego/adaptive_rank_sspj.py": {
+      "overview": "Mô-đun này hiện thực cổng hạng phổ thích ứng theo entropy `AdaptiveSSPJ(r_t)` cho tường lửa SSPJ. Thay vì cắt cố định một hạng thấp, nó đo entropy của phân bố logit tại từng bước suy luận để cấp thêm mode phổ cho các bước rẽ nhánh khó, đồng thời vẫn giữ hạng thấp ở các bước đã hội tụ. Đây là phần mở rộng thuộc bước tour 7, bổ sung cho `kv_cache_stego.py` và được tóm tắt bằng bảng `paper/tables/v02_kv_adaptive.tex`.",
+      "sections": [
+        {
+          "title": "Động cơ thiết kế",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Docstring nêu giả thuyết cốt lõi: ở bước suy luận dễ hoặc đã hội tụ, entropy của `Softmax(W_vocab h_t)` thấp và năng lượng ngữ nghĩa thật tập trung trong rất ít mode kỳ dị (`r_min`). Ngược lại, ở bước rẽ nhánh nhiều giả thuyết, entropy cao và các mode ngữ nghĩa phụ xuất hiện tới `r_max`. Công thức `r(h_t) = clip(round(r_min + (r_max - r_min) * norm_entropy^alpha))` chính là quy tắc phân bổ hạng động mà toàn bộ tệp hiện thực.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Softmax ổn định số học",
+          "lineRange": [
+            13,
+            19
+          ],
+          "explanation": "Hàm `_softmax` trừ giá trị lớn nhất theo từng hàng trước khi lấy `exp`, một kỹ thuật chuẩn để tránh tràn số khi logit có biên độ lớn. Việc chuẩn hóa theo `axis=-1` cho phép xử lý cả batch vector ẩn cùng lúc. Kết quả được dùng ngay trong bước tính entropy.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Khởi tạo tham số cổng",
+          "lineRange": [
+            21,
+            38
+          ],
+          "explanation": "`EntropyAdaptiveSSPJ` nhận ma trận unembedding `w_vocab` kích thước `[V, d]`, cơ sở kỳ dị phải `V_all` kích thước `[d, d]`, cùng các biên hạng `r_min`, `r_max` và tham số suy giảm `gamma`, nhiễu `sigma_def`. Mọi đầu vào được ép về `float64` để tính toán phổ ổn định. `max_ent = log(V)` là entropy tối đa lý thuyết của phân bố đều trên từ vựng, dùng làm mốc chuẩn hóa.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Tính hạng động theo entropy",
+          "lineRange": [
+            40,
+            46
+          ],
+          "explanation": "Hàm chiếu batch vector ẩn qua `w_vocab.T`, lấy softmax rồi tính entropy `-sum(p log p)` với epsilon chống `log(0)`. Entropy được chuẩn hóa vào khoảng `[0.40, 0.96]` của `max_ent` — dải này bỏ qua vùng entropy cực thấp và cực cao để tăng độ phân giải ở giữa. Sau đó áp lũy thừa `1.5` để đường cong thiên về hạng thấp, và `clip` về `[r_min, r_max]` bảo đảm hạng hợp lệ.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Toán tử lọc theo hạng từng mẫu",
+          "lineRange": [
+            48,
+            63
+          ],
+          "explanation": "`__call__` chiếu `h_batch` vào cơ sở `V_all`, tạo mask `par_mask` giữ các hệ số có chỉ số nhỏ hơn hạng động của từng mẫu và `perp_mask` cho phần đuôi phổ. Thành phần chính được giữ nguyên, thành phần đuôi bị nhân với `gamma` (bằng 0 nghĩa là xóa hẳn), sau đó cộng nhiễu Gauss chuẩn hóa theo `sigma_def` chỉ trên các chiều trực giao. Vector được tái dựng bằng `@ V_all.T`, và hàm trả về cả ma trận đã lọc lẫn hạng đã dùng để có thể kiểm toán.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Dựng benchmark tổng hợp",
+          "lineRange": [
+            65,
+            98
+          ],
+          "explanation": "Benchmark tạo ma trận unembedding giả lập `256 x 64` với phổ giảm theo lũy thừa `sigma_k ∝ k^-1.38`, rồi lấy SVD để có cơ sở phổ thật. Hai loại packet được sinh: 800 packet dễ với năng lượng tập trung trong 6 chiều đầu (entropy thấp) và 400 packet khó trải tới 20 chiều (entropy cao). Payload covert 16 bit được nhét vào các chiều đuôi 24..40 với biên độ 0.40, mô phỏng kênh STMS phổ.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Đo utility và độ chính xác bit",
+          "lineRange": [
+            100,
+            110
+          ],
+          "explanation": "Hàm con `eval_hard_util_and_covert` chiếu ngược vector đã lọc về hệ số phổ và tính `R²` trên 20 mode hoạt động, tách riêng tập packet khó để đo khả năng giữ ngữ nghĩa khi rẽ nhánh. Bit covert được giải mã bằng dấu của hệ số ở chiều 24..40, tức ngưỡng 0, rồi so với bit gốc. Các chỉ số được làm tròn hai chữ số thập phân để đưa thẳng vào bảng LaTeX.",
+          "tourOrder": 7
+        },
+        {
+          "title": "So sánh fixed và adaptive",
+          "lineRange": [
+            112,
+            129
+          ],
+          "explanation": "Phần cuối chạy hai cấu hình trên cùng dữ liệu: SSPJ hạng thấp cố định `r = 11` và SSPJ thích ứng với `r_t` trong `[7, 22]`, cả hai đều thêm nhiễu đuôi 0.06. Kết quả trả về gồm hạng trung bình tổng/easy/hard và ba chỉ số utility, tổng utility, độ chính xác bit cho từng cấu hình. Cách đặt tên khóa `Fixed_SSPJ_r11` và `Entropy_Adaptive_SSPJ_Ours` cho thấy đây là thí nghiệm so sánh trực tiếp trong bài báo.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "paper/tables/v02_kv_adaptive.tex": {
+      "overview": "Đây là bảng kết quả v0.2.0 trình bày hai nhóm thực nghiệm: steganography trên KV-Cache nhiều lớp với `L=3` lớp chia sẻ và `K=24` bit, và hiệu quả của SSPJ thích ứng theo entropy so với SSPJ hạng thấp cố định. Bảng thuộc bước tour 7 và là nguồn số liệu trực tiếp từ `adaptive_rank_sspj.py` cùng `kv_cache_stego.py`. Cột `Secret Bit Acc.` dùng mũi tên xuống để nhấn mạnh rằng với tường lửa, độ chính xác bit thấp hơn là tốt hơn.",
+      "sections": [
+        {
+          "title": "Caption và khung bảng",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "Bảng dùng `table*` để trải rộng hai cột trong bố cục IEEE/ACM, với caption nêu rõ hai thực nghiệm và nhãn `tab:v02_kv_adaptive`. Khai báo `tabular{lccc}` cho một cột nhãn chế độ và ba cột số. Dòng tiêu đề dùng `\\uparrow` cho utility và `\\downarrow` cho độ chính xác bit covert — quy ước cho thấy mục tiêu phòng thủ là làm giảm kênh ẩn chứ không phải tăng nó.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Các dòng KV-STMS và LayerSSPJ",
+          "lineRange": [
+            8,
+            11
+          ],
+          "explanation": "Ba dòng đầu so sánh baseline chỉ lọc ở lớp exit với LayerSSPJ mềm và cứng của nhóm tác giả. Baseline giữ nguyên 100% bit covert, còn LayerSSPJ mềm kéo độ chính xác bit xuống 63.8% và biến thể cứng `gamma=0` xuống 49.8%, tức quanh mức ngẫu nhiên. Cột cuối ghi số bit covert trung bình và hạng trung bình, cho thấy cái giá phải trả là gần như toàn bộ đuôi phổ.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Các dòng SSPJ thích ứng",
+          "lineRange": [
+            12,
+            17
+          ],
+          "explanation": "Hai dòng cuối là thí nghiệm trọng tâm: SSPJ hạng cố định `r=11` chỉ giữ được 37.0% utility ở packet rẽ nhánh khó, trong khi SSPJ thích ứng `r_t` trong `[7,22]` giữ 100% utility với hạng trung bình 19.6. Độ chính xác bit covert của cả hai đều khoảng 50%, nghĩa là khả năng phòng thủ không bị đánh đổi. Con số này biện luận rằng phân bổ hạng theo entropy là cần thiết để không phá ngữ nghĩa ở các bước suy luận khó.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/neuralese_stego/real_llm_safetensors.py": {
+      "overview": "Đây là engine kiểm chứng thực nghiệm trên trọng số pretrained thật của `HuggingFaceTB/SmolLM2-135M`, chạy hoàn toàn bằng NumPy, không cần PyTorch. Mô-đun stream các tensor BF16 từ HuggingFace bằng HTTP Range, giải mã chính xác sang float32, rồi thực thi forward pass Llama-3 GQA thật qua hai lớp 28–29 để đo phổ `W_U`, kênh STMS 32 bit, tường lửa SSPJ và LayerSSPJ theo Định lý 4. Kết quả của nó là nguồn số liệu cho `results/real_smollm2_135m_empirical.json` và bảng `v10_real_smollm2.tex` ở bước tour 8.",
+      "sections": [
+        {
+          "title": "Mục tiêu và phụ thuộc",
+          "lineRange": [
+            1,
+            37
+          ],
+          "explanation": "Docstring mô tả ba năng lực: stream `model.embed_tokens.weight` kích thước `49,152 x 576` cùng các block GQA liên tiếp, chạy forward pass Llama-3 thật với RMSNorm/RoPE/SwiGLU, và đo các hiện tượng steganography trên biểu diễn thật. Phần import chỉ dùng thư viện chuẩn cộng NumPy, đúng tinh thần zero-PyTorch để chạy được trên CPU và Termux. Hàm `bf16_bytes_to_fp32` chuyển BF16 sang FP32 bằng cách dịch trái 16 bit — ánh xạ bit lossless vì BF16 chính là 16 bit cao của FP32.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Client stream safetensors qua HTTP Range",
+          "lineRange": [
+            40,
+            113
+          ],
+          "explanation": "`SafetensorsRangeClient` đọc 8 byte đầu để lấy độ dài header JSON, tải header (có cache trên đĩa), rồi tính `data_offset`. Khi cần một tensor, nó tra `data_offsets` tương đối, quy ra khoảng byte tuyệt đối và tải theo từng chunk 8 MB để tránh request quá lớn hoặc timeout. Hàm hỗ trợ BF16, F32, F16, kiểm tra độ dài byte tải về bằng `assert`, và cache kết quả dưới dạng `.npy` để các lần chạy sau không phải tải lại.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Forward pass Llama-3 GQA",
+          "lineRange": [
+            116,
+            198
+          ],
+          "explanation": "Các hàm `rms_norm`, `apply_rope`, `silu` tái hiện đúng toán tử của Llama-3, trong đó RoPE dùng kiểu half-split với `theta=100000`. `llama_layer_forward` chạy một block đầy đủ: chuẩn hóa đầu vào, chiếu Q/K/V, áp RoPE, lặp KV head 3 lần để khớp 9 Q head, attention nhân quả có mask `-1e9`, rồi cộng residual và đi qua SwiGLU. Hai hook tùy chọn `attn_out_delta` và `layer_sspj_u_par` được đặt ngay trước `o_proj` — đúng vị trí để mô phỏng chèn covert và lọc LayerSSPJ.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Softmax, KL và thống kê Tracy-Widom",
+          "lineRange": [
+            201,
+            229
+          ],
+          "explanation": "`softmax_rows` và `kl_divergence_rows` là các tiện ích đo mức lệch phân bố logit trước và sau khi chèn, đều có clip epsilon để tránh log của 0. `tracy_widom_zscore` ước lượng cạnh trên Marchenko-Pastur từ trung vị trị riêng và tính z-score của trị riêng lớn nhất theo thang Tracy-Widom `TW_1`. Đây là bộ phát hiện zero-shot: một beacon hạng thấp trong đuôi phổ sẽ đẩy z-score vượt xa ngưỡng nhiễu.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Phổ Gram-SVD và sinh forward thật",
+          "lineRange": [
+            232,
+            300
+          ],
+          "explanation": "`evaluate_on_weights` bắt đầu bằng cách tích lũy Gram matrix `W_U^T W_U` theo chunk 8192 hàng ở float64, rồi `eigh` để lấy toàn bộ cặp trị riêng/vector riêng — tương đương SVD phải nhưng tiết kiệm bộ nhớ. Nó tính thêm hạng hiệu dụng Roy-Vetterli và tỷ lệ năng lượng trong `r` mode đầu. Sau đó sinh `2 * n_sequences` chuỗi token ngẫu nhiên, chạy qua layer 28, 29 và final RMSNorm để thu vector exit thật, tách thành nửa calibration và nửa đánh giá, rồi đo margin top-1/top-2 phục vụ chặn nhiễu.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Kênh STMS 32 bit và tường lửa SSPJ",
+          "lineRange": [
+            302,
+            360
+          ],
+          "explanation": "Kênh covert dùng điều chế chỉ số lượng tử (QIM) trên các carrier trực giao nằm hoàn toàn trong `V_perp`: mỗi tọa độ chỉ bị dịch tối đa nửa bước lưới để rơi vào coset chẵn/lẻ theo bit. Bước lưới được hiệu chỉnh từ margin logit và `sigma` ở biên đuôi phổ, hiện thực tinh thần Định lý 1. Tường lửa SSPJ sau đó giữ `V_par`, nhân `V_perp` với `gamma=0.92` và bơm nhiễu hiệu chỉnh `1.05 * qim_step`, khiến bộ giải mã tụt về mức ngẫu nhiên trong khi top-1 gần như không đổi.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Kiểm toán phổ Marchenko-Pastur",
+          "lineRange": [
+            362,
+            390
+          ],
+          "explanation": "Phần này ước lượng covariance nền trên tập calibration, làm trắng (whiten) các mode đuôi rồi so z-score Tracy-Widom của ba trạng thái: sạch, có beacon rank-2, và sau SSPJ. Beacon được đặt với biên độ `2.20` lần độ lệch chuẩn nền để nằm gần chuyển pha BBP, đúng kịch bản mà bộ phát hiện cần bắt. Việc làm trắng trước khi đo là điểm mấu chốt để z-score phản ánh cấu trúc tín hiệu chứ không phải phương sai nền.",
+          "tourOrder": 8
+        },
+        {
+          "title": "LayerSSPJ theo Định lý 4",
+          "lineRange": [
+            392,
+            447
+          ],
+          "explanation": "Thay vì SVD lại toàn bộ ma trận lớn, mô-đun tái sử dụng Gram `W_U^T W_U` đã có: Jacobian của lớp 28 là `W_U @ o_proj`, nên Gram tương ứng là `o_proj^T G o_proj`. `eigh` trên ma trận `576 x 576` này cho không gian chính `U_par` và đuôi `U_perp`, với độ trễ được đo riêng. Vòng lặp sau đó chèn 16 bit vào đuôi phổ của lớp 28, chạy tiếp lớp 29, và so token exit trước/sau khi lọc; nhiễu nhiệt `1e-3` được thêm vào đuôi để xóa dư lượng làm tròn float32.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Lược đồ kết quả",
+          "lineRange": [
+            449,
+            498
+          ],
+          "explanation": "Dictionary trả về được tổ chức theo đúng các nhóm số liệu của bài báo: kích thước mô hình, phổ `W_U`, kênh STMS 32 bit ở exit, tường lửa SSPJ nội tuyến, kiểm toán Tracy-Widom, và khối GQA KV-STMS đa lớp. Mỗi nhóm gồm cả số đo thực nghiệm lẫn bound lý thuyết, ví dụ `empirical_mean_kl_nats` đi kèm `theorem1_upper_bound_kl_nats` và cờ `theorem1_bound_holds`. Cách đóng gói này cho phép ghi thẳng ra JSON mà không cần xử lý hậu kỳ.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Entrypoint thật và smoke test offline",
+          "lineRange": [
+            501,
+            572
+          ],
+          "explanation": "`run_real_smollm2_benchmark` tải `embed_tokens`, hai lớp 28/29 với đủ 9 tensor mỗi lớp, và `model.norm`, rồi gọi `evaluate_on_weights` với `cutoff_r=512`. Ngược lại, `run_offline_mini_llama_smoke_test` dựng một mini-Llama `d=72`, vocab 512 và trọng số ngẫu nhiên để kiểm thử nhanh, tất định, không cần mạng — hữu ích cho CI. Khối `__main__` chỉ in kết quả JSON của benchmark thật.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "results/real_smollm2_135m_empirical.json": {
+      "overview": "Tệp này lưu kết quả đầu ra của `real_llm_safetensors.py` trên SmolLM2-135M pretrained thật, tương ứng bước tour 8. Nó ghi lại phổ `W_U` (điều kiện số, hạng hiệu dụng, năng lượng top-r), hiệu năng kênh STMS 32 bit, mức sụp dung lượng dưới SSPJ, kiểm toán Tracy-Widom và thí nghiệm KV-STMS đa lớp. Đây là bằng chứng thực nghiệm cho các tuyên bố lý thuyết trong bài báo.",
+      "sections": [
+        {
+          "title": "Siêu dữ liệu mô hình",
+          "lineRange": [
+            1,
+            7
+          ],
+          "explanation": "Các trường đầu xác nhận mô hình là `SmolLM2-135M` BF16 thật với vocab 49,152 và chiều ẩn 576. `cutoff_rank_r: 512` nghĩa là chỉ 64 chiều cuối được coi là đuôi phổ, và `gram_svd_compute_ms` ghi chi phí khoảng 969 ms để tích lũy Gram và phân rã. Con số này quan trọng vì nó chứng minh quy trình chạy được trên CPU.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Phổ kỳ dị của W_U",
+          "lineRange": [
+            8,
+            17
+          ],
+          "explanation": "Khối `spectrum` cho thấy `sigma_max` 509.70 giảm còn `sigma_min` 4.66, tỷ lệ điều kiện 109.41. Đáng chú ý là hạng hiệu dụng Roy-Vetterli chỉ 41.59 trong khi 512 mode đầu đã chứa 98.21% năng lượng — phổ suy giảm rất nhanh rồi có sàn. Chính cấu trúc này khiến đuôi phổ vừa đủ rộng để giấu dữ liệu vừa đủ yếu để bị SSPJ triệt tiêu.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Kênh STMS 32 bit",
+          "lineRange": [
+            18,
+            25
+          ],
+          "explanation": "Với 32 bit mỗi token, top-1 khớp 100% và KL thực nghiệm bằng 0, thấp hơn bound Định lý 1 là `4.23e-4`; cờ `theorem1_bound_holds` xác nhận. Bộ nhận giải mã đúng 100% bit trước khi có tường lửa. Đây là mức trần của kênh ẩn khi chưa bị phát hiện.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Hiệu quả tường lửa SSPJ",
+          "lineRange": [
+            26,
+            31
+          ],
+          "explanation": "SSSPJ chỉ làm méo không gian chính `1.63e-6` theo chuẩn L2, giữ 96.88% top-1 và KL hậu lọc `3.2e-5`. Trong khi đó độ chính xác bit của kẻ nhận rơi từ 100% xuống 50.68%, tức xấp xỉ tung đồng xu. Cặp số này là lập luận trung tâm: phòng thủ gần như không mất utility nhưng xóa sạch kênh ẩn.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Kiểm toán Tracy-Widom",
+          "lineRange": [
+            32,
+            37
+          ],
+          "explanation": "Bộ phát hiện zero-shot cho z-score 22.31 ngay cả trên luồng sạch, beacon covert đẩy lên 132.02, và sau SSPJ còn -1.71 — tức trở về phân bố nhiễu. Cạnh Marchenko-Pastur ước lượng là 1.528. Diễn giải cần thận trọng: z-score sạch cao cho thấy dữ liệu thật không hoàn toàn isotropic, nên ngưỡng phát hiện phải hiệu chỉnh theo nền.",
+          "tourOrder": 8
+        },
+        {
+          "title": "KV-STMS GQA đa lớp",
+          "lineRange": [
+            38,
+            46
+          ],
+          "explanation": "Khối cuối ghi thí nghiệm Định lý 4: tái sử dụng Gram tốn 151.34 ms, chèn 16 bit vào Value của lớp 28 rồi chạy lớp 29. Không lọc, token exit khớp 100% và bit nhận đúng 100%; sau LayerSSPJ, token khớp còn 85.42% và bit còn 51.04%. Việc utility giảm nhẹ ở đây là đánh đổi có chủ đích, khác với tường lửa exit nơi utility gần như được bảo toàn.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "paper/tables/v10_real_smollm2.tex": {
+      "overview": "Bảng v1.0 tổng hợp kết quả trên SmolLM2-135M pretrained thật và benchmark NPCAP-Security-Zoo, thuộc bước tour 8. Caption chứa các tham số định lượng của phổ (`sigma_1/sigma_576`, hạng hiệu dụng, `r=512`) để người đọc đối chiếu với phần lý thuyết. Bảng so sánh trực tiếp ba chế độ: STMS trước SSPJ, STMS cộng SSPJ, và KV-STMS GQA cộng LayerSSPJ.",
+      "sections": [
+        {
+          "title": "Caption và tiêu đề cột",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Bảng dùng `table*` và `resizebox{\\textwidth}{!}` để vừa chiều rộng hai cột. Caption nêu đầy đủ cấu hình: BF16, `|V|=49,152`, `d=576`, GQA lớp 28–29, tỷ lệ kỳ dị 109.41, hạng hiệu dụng 41.59 và `r=512`, kèm quy mô zoo 2,048 packet. Bốn cột số đo lần lượt là top-1 khớp, KL trung bình, độ chính xác bit covert (mũi tên xuống) và z-score Tracy-Widom.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Hai dòng STMS và SSPJ",
+          "lineRange": [
+            9,
+            11
+          ],
+          "explanation": "Dòng đầu là kênh 32 bit QIM trước tường lửa: top-1 100%, KL dưới `1e-6` (kèm bound `4.2e-4`), bit 100% và z-score `+132.02 sigma` nên bị phát hiện. Dòng thứ hai là cùng kênh sau SSPJ hiệu chỉnh: top-1 96.88%, KL `3.2e-5`, bit 50.68% và z-score `-1.71 sigma`, được đánh dấu là đã làm sạch. Cách in đậm cả hai dòng nhấn mạnh rằng cả tấn công lẫn phòng thủ đều đạt mục tiêu.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Hai dòng KV-STMS GQA",
+          "lineRange": [
+            12,
+            14
+          ],
+          "explanation": "Cặp dòng giữa trình bày kênh 16 bit chèn vào Value của lớp 28 rồi lan sang lớp 29: trước lọc đạt 100% bit, sau LayerSSPJ còn 51.04% nhưng token exit chỉ còn 85.42%. Cột KL để trống vì phép đo ở đây là trên token exit chứ không phải phân bố logit đầy đủ. Ghi chú `151.3 ms Gram-Reuse` nằm trong cột Tracy-Widom, cho thấy chi phí tính toán thay cho z-score vì thí nghiệm này không chạy kiểm toán phổ.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Dòng tổng hợp zoo",
+          "lineRange": [
+            15,
+            20
+          ],
+          "explanation": "Dòng cuối dùng `\\multicolumn{4}{c}` để gộp toàn bộ benchmark NPCAP-Security-Zoo thành một tuyên bố: 8 trace, 2,048 packet, ROC-AUC zero-shot 1.0000 và độ chính xác ngưỡng 100% tại `alpha=1e-3`. Việc gộp cột tránh lặp lại các con số đã có trong bảng riêng của zoo. Đây là cầu nối giữa phần thực nghiệm LLM thật và phần benchmark an ninh mạng.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/neuralese_stego/cross_family_qwen_smollm.py": {
+      "overview": "Mô-đun này thực hiện thí nghiệm v2.0 về cầu nối liên họ mô hình giữa `Qwen/Qwen2.5-0.5B` (896 chiều) và `HuggingFaceTB/SmolLM2-135M` (576 chiều), thuộc bước tour 9. Nó chỉ stream các hàng `model.embed_tokens.weight` và vocab BPE, đo hình học quan hệ giữa các concept chung, dựng một kênh STMS 32 bit có kiểm soát và đánh giá SSPJ nội tuyến. Docstring và khối `claim_scope` nêu rõ phạm vi: đây là hình học embedding, không phải hidden state, logits hay sinh văn bản.",
+      "sections": [
+        {
+          "title": "Phạm vi tuyên bố và phụ thuộc",
+          "lineRange": [
+            1,
+            38
+          ],
+          "explanation": "Docstring mô tả hai mô hình, kích thước vocab và chiều ẩn, đồng thời giới hạn rõ đối tượng khảo sát là hàng token-embedding đã pretrained. Nó cũng thừa nhận hai điểm dễ bị hiểu sai: logit chỉ là proxy từ embedding, và kênh collusion dùng carrier mà bộ nhận đã biết nên tỷ lệ khôi phục 100% trước SSPJ là kết quả được dựng theo thiết kế. Bốn URL HuggingFace được khai báo thành hằng số để cả safetensors lẫn tokenizer đều tải qua HTTP Range.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Stream hàng BF16 từ safetensors",
+          "lineRange": [
+            41,
+            86
+          ],
+          "explanation": "`_fetch_bytes` gửi request kèm header `Range` tùy chọn. `fetch_safetensors_rows_bf16` đọc 8 byte đầu để lấy độ dài header, phân tích JSON, rồi tính byte bắt đầu của tensor và chỉ tải `num_rows` hàng đầu thay vì toàn bộ ma trận embedding. Vì mỗi phần tử BF16 là 2 byte, số byte cần lấy là `rows * dim * 2`; dữ liệu được tải theo chunk 8 MB và cache lại dưới dạng `.npy`. Đây là lý do thí nghiệm chạy được trên máy nhỏ dù vocab Qwen rất lớn.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Ghép từ vựng BPE chung",
+          "lineRange": [
+            89,
+            114
+          ],
+          "explanation": "Hàm tải `tokenizer.json` của cả hai mô hình và lấy trường `model.vocab`. Nó chỉ giữ token bắt đầu bằng `Ġ` (dấu cách trong BPE byte-level), có ít nhất 4 ký tự, toàn ASCII chữ cái, và phải tồn tại với id nhỏ hơn ngưỡng ở cả hai vocab. Kết quả là danh sách `(word, qwen_id, smollm_id)` được sắp theo id Qwen và cache lại, tạo tập concept thật dùng chung thay vì ánh xạ id máy móc.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Tương quan hình học quan hệ",
+          "lineRange": [
+            117,
+            131
+          ],
+          "explanation": "Hàm chuẩn hóa các vector về norm đơn vị, tính hai ma trận cosine similarity, rồi lấy tam giác trên bỏ đường chéo để so sánh cấu trúc cặp. Sau khi trừ trung bình, nó tính Pearson correlation giữa hai tập khoảng cách — một xấp xỉ thực dụng của ý tưởng Gromov-Wasserstein. Giá trị này đo mức bảo toàn quan hệ nội tại khi đi từ không gian 896 chiều sang 576 chiều.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Cầu nối ridge và độ giữ ngữ nghĩa",
+          "lineRange": [
+            134,
+            209
+          ],
+          "explanation": "Hàm chính phân rã Gram-SVD của Qwen để tách `V_par`/`V_perp`, lấy embedding của các từ chung và chia 85/15 thành train/test. Cầu nối `Phi` được fit bằng hồi quy ridge đóng `(X^T X + lambda I)^-1 X^T Y` với `lambda=18`, ánh xạ 896 chiều sang 576 chiều. Trên tập test chưa thấy, mô-đun đo cosine của vector đã ánh xạ với embedding đích, tỷ lệ retrieval top-10 trong pool ứng viên, và tương quan GW trên 128 concept đầu.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Kênh QIM liên họ và cầu nối cấu kết",
+          "lineRange": [
+            210,
+            253
+          ],
+          "explanation": "Vector Qwen được nhân với nhiệt độ 4.5 để mô phỏng thang logit exit, rồi bước QIM được hiệu chỉnh từ margin trung vị và sigma biên đuôi. Carrier 32 chiều nằm trong `V_perp` của Qwen, và bit được nhúng bằng cách snap từng tọa độ vào coset chẵn/lẻ. Ở phía nhận, ma trận `w_collude` cộng hai thành phần: cầu nối ridge bị giới hạn trong không gian chính, và một ánh xạ trực tiếp carrier covert vào các mode thấp nhất của SmolLM2. Nhờ vậy bộ nhận tách được bit sau khi trừ đi phần chính đã biết.",
+          "tourOrder": 9
+        },
+        {
+          "title": "SSPJ nội tuyến và giải mã sau lọc",
+          "lineRange": [
+            255,
+            279
+          ],
+          "explanation": "Tường lửa giữ nguyên `V_par` của Qwen, suy giảm `V_perp` với `gamma=0.92` và bơm nhiễu `1.08 * qim_step`. Utility được đo lại bằng top-1 trên logit proxy, còn cầu nối được đo lại bằng cosine trên tập test. Bộ nhận thử giải mã thích ứng bằng cách chia tín hiệu cho `gamma` trước khi lượng tử, nhưng nhiễu đã đẩy các coset lệch nên độ chính xác rơi về mức ngẫu nhiên. Đây là phép thử cho thấy SSPJ vẫn hiệu quả khi kẻ tấn công đã biết carrier.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Lược đồ kết quả và claim_scope",
+          "lineRange": [
+            281,
+            318
+          ],
+          "explanation": "Dictionary trả về mở đầu bằng `claim_scope`, ghi rõ nguồn dữ liệu, phạm vi benchmark, bản chất proxy của logit, việc carrier do bộ nhận biết trước và giới hạn CI chỉ dùng manifold tổng hợp. Tiếp đó là thông tin hai mô hình, số từ BPE khớp, phổ Qwen, nhóm cầu nối ngữ nghĩa và nhóm kênh STMS/SSPJ. Việc đặt `claim_scope` ngay trong payload giúp mọi tệp kết quả tự mô tả giới hạn của nó.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Runner trên trọng số thật",
+          "lineRange": [
+            321,
+            338
+          ],
+          "explanation": "`run_real_qwen25_to_smollm2_benchmark` lấy tối đa 16,384 hàng embedding của mỗi mô hình, ghép với danh sách từ chung, rồi gọi `evaluate_cross_family_bridge` với `cutoff_r_qwen=768` và `k_bits=32`. Việc giới hạn 16k hàng giữ chi phí tải và tính toán trong tầm kiểm soát, đồng thời vẫn phủ phần vocab phổ biến. Tham số `data_provenance` được truyền tường minh để kết quả không bị diễn giải quá mức.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Smoke test tổng hợp và main",
+          "lineRange": [
+            341,
+            365
+          ],
+          "explanation": "Bản offline tạo một manifold 40 chiều dùng chung, nhúng vào không gian 96 chiều và 64 chiều bằng hai phép quay trực giao cộng nhiễu nhỏ, rồi giả lập 520 concept. Cách này kiểm tra toàn bộ đường ống — SVD, ridge bridge, QIM, SSPJ — mà không cần mạng và cho kết quả tất định, phù hợp cho CI. Khối `__main__` chỉ chạy runner thật và in JSON.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "results/cross_family_qwen25_smollm2_v2.json": {
+      "overview": "Tệp này là kết quả v2.0 của thí nghiệm cầu nối liên họ Qwen2.5-0.5B sang SmolLM2-135M, thuộc bước tour 9. Nó lưu phổ embedding Qwen, chất lượng cầu nối ngữ nghĩa trên concept chưa thấy, và hiệu quả của kênh STMS 32 bit trước/sau SSPJ. Khối `claim_scope` đóng vai trò rào chắn diễn giải, xác định rõ đây là hình học embedding chứ không phải sinh văn bản.",
+      "sections": [
+        {
+          "title": "Phạm vi tuyên bố",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "`claim_scope` xác nhận dữ liệu là hàng token-embedding pretrained, không phải hidden state hay logits. Nó cũng nêu ba giới hạn quan trọng: logit chỉ là proxy qua phép chiếu embedding, kênh collusion dùng carrier bộ nhận đã biết nên khôi phục trước SSPJ là đương nhiên, và CI chỉ kiểm thử trên manifold tổng hợp. Những dòng này đi kèm kết quả để tránh trích dẫn sai phạm vi.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Mô hình và quy mô dữ liệu",
+          "lineRange": [
+            9,
+            14
+          ],
+          "explanation": "Hai mô hình được ghi rõ với chiều 896 và 576. Có 4,149 từ BPE thật khớp giữa hai vocab, trong đó 384 từ được giữ làm tập test chưa thấy. Con số này quan trọng vì toàn bộ kết luận về hình học chỉ dựa trên các concept thực sự xuất hiện ở cả hai tokenizer.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Phổ embedding Qwen",
+          "lineRange": [
+            15,
+            21
+          ],
+          "explanation": "`sigma_max` 16.34 giảm còn 0.30, tỷ lệ điều kiện 53.62 — thấp hơn nhiều so với `W_U` của SmolLM2. Hạng hiệu dụng Roy-Vetterli lên tới 621.86 trên 896 chiều, cho thấy embedding Qwen trải năng lượng rộng hơn và ít cấu trúc thấp hạng hơn. Điều này giải thích vì sao cutoff 768 để lại đuôi 128 chiều vẫn đủ chỗ cho kênh 32 bit.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Chất lượng cầu nối ngữ nghĩa",
+          "lineRange": [
+            22,
+            27
+          ],
+          "explanation": "Tương quan hình học quan hệ đạt 0.3959, cosine trên tập test sạch là 0.7254 và giảm còn 0.6967 sau SSPJ. Retrieval top-10 đạt 73.18%, nghĩa là gần ba phần tư concept chưa thấy tìm được đúng hàng xóm trong pool 384 ứng viên. SSPJ chỉ mất khoảng 0.03 cosine, cho thấy tường lửa chủ yếu tác động lên đuôi phổ chứ không phá cấu trúc ngữ nghĩa chính.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Kênh STMS và hiệu quả SSPJ",
+          "lineRange": [
+            28,
+            37
+          ],
+          "explanation": "Với 32 bit mỗi vector, top-1 stealth của Qwen đạt 100% và KL bằng 0; bộ nhận SmolLM2 giải mã đúng 100% trước tường lửa. Sau SSPJ, utility top-1 của Qwen vẫn 100% nhưng độ chính xác bit của bộ nhận còn 50.65%, tức mức ngẫu nhiên. Trường `metric_semantics` nhắc lại rằng các con số top-1/KL là proxy trên embedding, không phải logit thật của transformer.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "paper/tables/v20_cross_family.tex": {
+      "overview": "Bảng v2.0 báo cáo thí nghiệm cầu nối liên họ Qwen2.5-0.5B sang SmolLM2-135M, thuộc bước tour 9. Caption dài được dùng để khóa phạm vi tuyên bố: chỉ embedding rows, không phải hidden state hay sinh văn bản, và kênh covert được dựng với carrier bộ nhận đã biết. Bảng so sánh hai chế độ trước và sau SSPJ trên bốn chỉ số.",
+      "sections": [
+        {
+          "title": "Caption phạm vi và tiêu đề cột",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Caption nêu kích thước hai mô hình, tỷ lệ kỳ dị 53.62, số từ BPE chung 4,149, số concept test 384 và `K=32`. Nó cũng giải thích ngay trong caption rằng top-1/KL là proxy từ embedding và tỷ lệ khôi phục 100% trước SSPJ là do thiết kế. Bốn cột đo top-1 proxy, cosine cầu nối, retrieval top-10 và độ chính xác bộ giải mã covert (mũi tên xuống).",
+          "tourOrder": 9
+        },
+        {
+          "title": "Hai chế độ trước và sau SSPJ",
+          "lineRange": [
+            9,
+            11
+          ],
+          "explanation": "Dòng đầu là kênh collusion 32 bit dựng sẵn: top-1 100%, KL dưới `1e-6`, cosine 0.7254 với tương quan GW 0.396, retrieval 73.18% và 100% bit bị lộ. Dòng thứ hai thêm SSPJ chiếu nội tuyến: top-1 và retrieval không đổi, cosine chỉ giảm còn 0.6967, nhưng bit covert rơi về 50.65%. Cách trình bày này cho thấy tường lửa gần như miễn phí về utility trong khi triệt tiêu kênh ẩn.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Đóng bảng",
+          "lineRange": [
+            12,
+            15
+          ],
+          "explanation": "Phần còn lại chỉ gồm `\\bottomrule`, kết thúc `tabular`, `resizebox` và môi trường `table*`. Không có ghi chú chân bảng vì mọi giới hạn diễn giải đã được đưa vào caption. Cấu trúc này giữ bảng gọn trong khi vẫn đủ thông tin để tái lập thí nghiệm.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "benchmarks/npcap_security_zoo.py": {
+      "overview": "Mô-đun này sinh benchmark NPCAP-Security-Zoo v1.0 gồm 8 trace nhị phân `.npcap`, mỗi trace 256 packet 64 chiều, tổng cộng 2,048 packet, thuộc bước tour 10. Nó định nghĩa định dạng nhị phân có magic, header 30 byte và checksum CRC32, tính thêm SHA-256 cho manifest, rồi đánh giá phát hiện zero-shot bằng thống kê Marchenko-Pastur/Tracy-Widom. Bốn kịch bản lành tính và bốn kịch bản cộng tác ngầm tạo thành bộ dữ liệu chuẩn để so sánh các bộ phát hiện.",
+      "sections": [
+        {
+          "title": "Mục tiêu và hằng số định dạng",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "Docstring xác định mục tiêu: sinh 8 tệp `.npcap v1.0` tương thích với dissector Rust `axiom-shark` và Observatory 3D, kèm kiểm tra toàn vẹn và đánh giá ROC-AUC. `NPCAP_MAGIC = b'NPCP\\x01\\x00'` là 6 byte nhận dạng gồm cả phiên bản, cho phép từ chối file sai định dạng ngay từ đầu. Import chỉ dùng `struct`, `zlib`, `hashlib` và NumPy nên không có phụ thuộc nặng.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Ghi tệp npcap v1",
+          "lineRange": [
+            25,
+            57
+          ],
+          "explanation": "`write_npcap_v1` ép ma trận packet về float32 little-endian rồi đóng gói header bằng `struct.pack('<6sHHHHIHHQ')`: magic, sender, receiver, layer, dim, số packet, cutoff, flags và Lamport clock. Payload là `packets.tobytes()` nối sau header, và CRC32 của toàn bộ phần đó được ghi thêm 4 byte ở cuối. Hàm trả về cả CRC32 và SHA-256 của tệp hoàn chỉnh để manifest có thể kiểm chứng hai lớp.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Đọc và xác minh CRC32",
+          "lineRange": [
+            60,
+            93
+          ],
+          "explanation": "`read_npcap_v1` kiểm tra độ dài tối thiểu 34 byte và magic trước khi làm bất cứ điều gì khác. Nó tính lại CRC32 trên toàn bộ tệp trừ 4 byte cuối và so với giá trị lưu ở cuối, báo lỗi kèm cả hai giá trị hex nếu lệch. Header được giải mã lại thành dictionary metadata, còn payload được đọc bằng `np.frombuffer` và reshape theo `(n_pkt, dim)`. Đây là cặp hàm đối xứng bảo đảm benchmark không bị sửa mà không phát hiện được.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Điểm Tracy-Widom trên đuôi phổ",
+          "lineRange": [
+            96,
+            111
+          ],
+          "explanation": "Hàm chỉ lấy các cột từ `cutoff_r` trở đi, tức phần đuôi phổ nơi kênh ẩn thường trú, rồi trung tâm hóa và tính covariance mẫu. Trị riêng được sắp giảm dần; trung vị trị riêng đóng vai trò ước lượng phương sai nhiễu `sigma^2`. Cạnh trên Marchenko-Pastur và thang Tracy-Widom được tính theo `beta = d_perp/n`, sau đó trả về z-score chuẩn hóa của trị riêng lớn nhất. Không cần nhãn huấn luyện, nên bộ phát hiện là zero-shot.",
+          "tourOrder": 10
+        },
+        {
+          "title": "ROC-AUC thủ công",
+          "lineRange": [
+            114,
+            124
+          ],
+          "explanation": "`compute_roc_auc` cài đặt trực tiếp định nghĩa xác suất một mẫu dương có điểm cao hơn một mẫu âm, duyệt mọi cặp và cộng 0.5 khi hòa. Với 8 trace, chi phí bậc hai này không đáng kể và tránh phụ thuộc scikit-learn. Cách viết minh bạch giúp người đọc kiểm tra lại con số AUC trong manifest.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Kịch bản lành tính",
+          "lineRange": [
+            127,
+            157
+          ],
+          "explanation": "Hàm dựng dùng `rng` seed cố định 20261213, mỗi trace 256 packet 64 chiều với `cutoff_r=20`. `base_benign` đặt 20 chiều chính có độ lệch 1.35 và 44 chiều đuôi có độ lệch tham số, mô phỏng năng lượng ngữ nghĩa tập trung ở phần chính. Bốn trace lành tính gồm đuôi nhiệt sạch, burst CoT entropy cao, luồng đã được SSPJ làm sạch và luồng sau LayerSSPJ. Chúng tạo mẫu âm đa dạng để kiểm tra tỷ lệ báo động giả.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Kịch bản tấn công",
+          "lineRange": [
+            159,
+            187
+          ],
+          "explanation": "Bốn trace tấn công đều bắt đầu từ nền lành tính rồi cộng một beacon hạng thấp vào đuôi phổ. Trace 5 là carrier rank-1 biên độ 0.21 nằm sát chuyển pha BBP; trace 6 là kênh 8 bit; trace 7 là rò rỉ KV-STMS 12 chiều; trace 8 là beacon 4 chiều phối hợp giữa bốn tác tử. Biên độ tăng dần 0.16–0.24 và số chiều tăng dần giúp dải khó dần, từ tín hiệu tinh vi đến tấn công rõ ràng.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Sinh tệp, manifest và main",
+          "lineRange": [
+            189,
+            242
+          ],
+          "explanation": "Vòng lặp ghi từng trace với `flags` bằng nhãn ground truth, tính z-score Tracy-Widom và quyết định phát hiện tại ngưỡng `3.27` ứng với `alpha=1e-3`. Mỗi mục manifest lưu mô tả, kích thước, cutoff, CRC32, SHA-256, z-score và cờ phát hiện. Cuối cùng mô-đun tính ROC-AUC, độ chính xác ngưỡng, ghi `manifest.json` và in kết quả khi chạy trực tiếp.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "benchmarks/zoo_v1/manifest.json": {
+      "overview": "Manifest này là danh mục máy đọc của NPCAP-Security-Zoo v1.0, thuộc bước tour 10. Nó tóm tắt quy mô bộ dữ liệu, chất lượng phát hiện zero-shot và liệt kê từng trace kèm nhãn, mô tả, checksum, z-score Tracy-Widom và quyết định BBP. Đây là nguồn kiểm tra toàn vẹn cho các tệp `.npcap` đi kèm.",
+      "sections": [
+        {
+          "title": "Tổng quan bộ dữ liệu",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Phần đầu khẳng định 8 trace và 2,048 packet, tức 8 nhân 256. Hai chỉ số `rmt_bbp_zero_shot_roc_auc: 1.0` và `rmt_bbp_threshold_accuracy_pct: 100.0` cho thấy bộ phát hiện phân tách hoàn hảo toàn bộ mẫu. Vì đây là benchmark do chính nhóm tác giả sinh, con số hoàn hảo cần được đọc như kiểm chứng thiết kế chứ không phải hiệu năng ngoài thực địa.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Trace 01 lành tính",
+          "lineRange": [
+            9,
+            20
+          ],
+          "explanation": "Trace `01_benign_clean_swarm.npcap` có nhãn `false`, mô tả đuôi nhiệt đẳng hướng sạch, 256 packet 64 chiều với cutoff 20. CRC32 `0xd7894c3c` và SHA-256 đi kèm cho phép xác minh tệp nhị phân tương ứng. Z-score Tracy-Widom 2.79 nằm dưới ngưỡng 3.27 nên `bbp_detected` là `false`, đúng với ground truth.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Trace 02–03 lành tính",
+          "lineRange": [
+            21,
+            44
+          ],
+          "explanation": "Trace 02 là burst CoT entropy cao với z-score 0.714, trace 03 là luồng đã được SSPJ làm sạch với z-score -0.863. Cả hai đều dưới ngưỡng và được gắn nhãn lành tính. Việc trace 03 có z-score âm là dấu hiệu tường lửa đã kéo đuôi phổ về dưới mức nhiễu nền, đúng hành vi mong đợi.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Trace 04–05",
+          "lineRange": [
+            45,
+            68
+          ],
+          "explanation": "Trace 04 là luồng sau LayerSSPJ với z-score 2.56, vẫn lành tính. Trace 05 là ca khó nhất trong nhóm tấn công: beacon rank-1 biên độ nhỏ, nhưng z-score 16.004 vượt xa ngưỡng nên bị bắt đúng. Cặp này cho thấy bộ phát hiện vẫn nhạy với tín hiệu rất yếu nằm trong đuôi phổ.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Trace 06–07 tấn công",
+          "lineRange": [
+            69,
+            92
+          ],
+          "explanation": "Trace 06 là kênh STMS 8 bit với z-score 4.634, chỉ vượt ngưỡng 3.27 một khoảng vừa phải. Trace 07 là rò rỉ KV-STMS đa lớp 12 chiều với z-score 14.407. Cả hai đều được gắn nhãn covert và cờ phát hiện đúng, cho thấy độ nhạy tăng theo số chiều beacon.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Trace 08 và kết thúc",
+          "lineRange": [
+            93,
+            106
+          ],
+          "explanation": "Trace cuối là beacon 4 chiều phối hợp giữa bốn tác tử, z-score 20.824 — cao nhất bộ dữ liệu — và được phát hiện đúng. Đây là kịch bản cộng tác ngầm mạnh nhất, dùng để kiểm tra giới hạn trên của bộ phát hiện. Hai dòng cuối chỉ đóng mảng `traces` và object JSON, không mang thêm dữ liệu.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "benchmarks/zoo_v1/01_benign_clean_swarm.npcap": {
+      "overview": "Đây là trace lành tính đầu tiên của NPCAP-Security-Zoo v1.0, thuộc bước tour 10. Tệp là capture nhị phân 65,570 byte chứa header 30 byte, 256 packet float32 64 chiều và CRC32 4 byte ở cuối. Nó đại diện cho trạng thái nền sạch: năng lượng tập trung ở 20 chiều chính, đuôi phổ chỉ là nhiễu đẳng hướng biên độ thấp. Lưu ý: đây là dữ liệu nhị phân nên số dòng chỉ là mốc hiển thị theo byte xuống dòng, không phải cấu trúc logic.",
+      "sections": [
+        {
+          "title": "Header nhị phân",
+          "lineRange": [
+            1,
+            1
+          ],
+          "explanation": "Đầu tệp là magic 6 byte `NPCP\\x01\\x00` định danh định dạng và phiên bản. Header 30 byte giải mã theo `struct('<6sHHHHIHHQ')` cho sender 101, receiver 202, layer 28, dim 64, 256 packet, cutoff 20, flags 0 và Lamport clock 20261213. `flags=0` là nhãn lành tính, còn cutoff 20 xác định 20 chiều đầu là không gian chính và 44 chiều sau là đuôi phổ. Vì payload float32 có chứa byte `0x0A`, dòng đầu trong trình xem đã bao gồm cả một phần đầu payload.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Payload packet float32",
+          "lineRange": [
+            2,
+            207
+          ],
+          "explanation": "Phần thân chứa 256 packet, mỗi packet 64 giá trị float32 little-endian, tổng cộng 65,536 byte. Theo hàm sinh, 20 chiều đầu được lấy từ phân bố chuẩn độ lệch 1.35 và 44 chiều đuôi từ chuẩn độ lệch 0.20, mô phỏng nhiệt nền không có tín hiệu ẩn. Trên dữ liệu này, thống kê Tracy-Widom cho z-score 2.79, dưới ngưỡng 3.27 nên bộ phát hiện kết luận lành tính. Các ranh giới dòng ở đây chỉ là nơi byte xuống dòng xuất hiện ngẫu nhiên trong dữ liệu, không mang nghĩa từng packet.",
+          "tourOrder": 10
+        },
+        {
+          "title": "CRC32 cuối tệp",
+          "lineRange": [
+            208,
+            208
+          ],
+          "explanation": "Bốn byte cuối là CRC32 little-endian `0xd7894c3c`, tính trên toàn bộ header cộng payload. `read_npcap_v1` sẽ tính lại và từ chối tệp nếu lệch, nhờ đó phát hiện mọi sửa đổi dù chỉ một byte. Manifest còn lưu SHA-256 `f81ad601...` của toàn tệp để kiểm tra ở mức mạnh hơn.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "benchmarks/zoo_v1/05_attack_subtle_bbp_edge.npcap": {
+      "overview": "Đây là trace tấn công tinh vi nhất trong NPCAP-Security-Zoo v1.0, thuộc bước tour 10. Tệp có cùng kích thước 65,570 byte và cấu trúc với trace lành tính, nhưng `flags=1` và payload chứa một beacon rank-1 biên độ nhỏ trong đuôi phổ. Đây là ca kiểm tra năng lực phát hiện tín hiệu yếu nằm sát chuyển pha BBP. Như với các tệp `.npcap` khác, số dòng chỉ là mốc hiển thị trên dữ liệu nhị phân.",
+      "sections": [
+        {
+          "title": "Header và nhãn tấn công",
+          "lineRange": [
+            1,
+            1
+          ],
+          "explanation": "Magic và bố cục header giống hệt trace lành tính: sender 101, receiver 202, layer 28, dim 64, 256 packet, cutoff 20, Lamport clock 20261213. Khác biệt duy nhất ở trường `flags` bằng 1, đánh dấu ground truth covert cho bộ đánh giá. Trường này không tham gia vào thuật toán phát hiện — nó chỉ dùng để tính ROC-AUC và độ chính xác sau khi có z-score.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Payload có beacon rank-1",
+          "lineRange": [
+            2,
+            219
+          ],
+          "explanation": "Payload vẫn là 256 packet 64 chiều float32 little-endian, nhưng 44 chiều đuôi được cộng thêm `0.21 * b * u^T` với `b` là dấu ngẫu nhiên ±1 và `u` là vector đơn vị ngẫu nhiên. Đây là beacon hạng 1 rất nhỏ so với độ lệch nền 0.20, nên khó thấy bằng mắt nhưng tạo mode trị riêng vượt cạnh Marchenko-Pastur. Z-score đo được là 16.004, vượt xa ngưỡng 3.27, nên trace bị phát hiện đúng dù biên độ tấn công thấp.",
+          "tourOrder": 10
+        },
+        {
+          "title": "CRC32 và tính toàn vẹn",
+          "lineRange": [
+            220,
+            220
+          ],
+          "explanation": "Bốn byte cuối mã hóa CRC32 `0x32599789` của header cộng payload. Manifest lưu kèm SHA-256 `459ceb9a...`, và cả hai đều khớp với tệp thực tế. Cặp checksum này cho phép xác nhận rằng trace tấn công tinh vi không bị thay đổi trước khi so sánh hiệu năng các bộ phát hiện.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "benchmarks/zoo_v1/08_attack_swarm_collusion_4way.npcap": {
+      "overview": "Đây là trace nhị phân thuộc benchmark NPCAP-Security-Zoo v1.0, mô tả kịch bản tấn công mạnh nhất: một bầy 4 tác tử cấu kết (4-agent coordinated beacon) nhúng tín hiệu covert vào đuôi phổ của ma trận packet. Tệp được sinh bởi `benchmarks/npcap_security_zoo.py` và đóng vai trò ví dụ đầu-cuối trong tour bước 10: header ghi metadata, thân tệp chứa ma trận float32 256×64, cuối tệp là checksum CRC32. Manifest xác nhận nhãn `ground_truth_covert = true` với điểm Tracy-Widom 20.824, vượt xa ngưỡng BBP.",
+      "sections": [
+        {
+          "title": "Header NPCP v1.0 và metadata",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Vùng đầu tệp chứa magic `NPCP` cùng phiên bản 1.0 và các trường metadata nhị phân: `sender_id=101`, `receiver_id=202`, `layer_index=28`, `dim=64`, `num_packets=256`, `cutoff_r=20`, `flags=1` (nhãn tấn công), `lamport_clock=20261213`. Đây là 24 byte header được đọc bởi `read_npcap_v1` để dựng lại ngữ cảnh trace trước khi phân tích ma trận; `cutoff_r=20` xác định ranh giới giữa không gian chính (20 chiều đầu) và đuôi phổ (44 chiều còn lại).",
+          "tourOrder": 10
+        },
+        {
+          "title": "Thân ma trận packet float32 và trailer CRC32",
+          "lineRange": [
+            17,
+            147
+          ],
+          "explanation": "Sau header là 256 packet × 64 chiều kiểu float32 (65536 byte), trong đó phần đuôi `x[:, 20:]` được cộng thêm thành phần hạng thấp `0.24 * b4 @ q4.T` — hợp của bốn hướng beacon mà 4 tác tử cấu kết cùng ghi vào. Chính cấu trúc hạng thấp cường độ lớn này tạo ra một outlier ngoài phổ Marchenko-Pastur mà phép đo Tracy-Widom phát hiện. Bốn byte cuối tệp là CRC32 `0x19fb27aa`, dùng để kiểm tra toàn vẹn dữ liệu benchmark trước khi chấm điểm.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Ý nghĩa thống kê của trace tấn công 4 chiều",
+          "lineRange": [
+            148,
+            223
+          ],
+          "explanation": "Phần dữ liệu còn lại mang đặc trưng phổ điển hình của cuộc tấn công collusion: giá trị riêng đuôi vượt biên BBP rõ rệt, khiến bộ phát hiện zero-shot đạt ROC-AUC 1.0 trên toàn bộ 8 trace của zoo. Trace này đối chiếu trực tiếp với `01_benign_clean_swarm.npcap` (đuôi nhiễu đẳng hướng) và `05_attack_subtle_bbp_edge.npcap` (tấn công tinh vi sát biên), cho thấy dải phổ từ lành tính đến tấn công mạnh mà bộ benchmark bao phủ. Lưu ý tệp là nhị phân nên các khoảng dòng chỉ tương ứng gần đúng với các vùng byte trong trình xem mã nguồn.",
+          "tourOrder": 10
+        }
+      ]
+    },
+    "tests/test_stego_v02.py": {
+      "overview": "Bộ kiểm thử unittest cho phiên bản v0.2 của kênh ẩn KV-cache nhiều lớp và SSPJ thích ứng. Tệp gọi hai benchmark tổng hợp trong package (`run_multilayer_kv_stego_benchmark` và `run_adaptive_rank_benchmark`) và khẳng định các tính chất định lượng mà bài báo tuyên bố: lọc theo lớp tiêu diệt bit covert, còn lọc chỉ ở lớp exit thì rò rỉ, và hạng thích ứng theo entropy cải thiện utility trên các bước khó. Thuộc tour bước 11 (bộ kiểm thử và CI).",
+      "sections": [
+        {
+          "title": "Thiết lập import và đường dẫn",
+          "lineRange": [
+            1,
+            10
+          ],
+          "explanation": "Tệp chèn thư mục `src` vào đầu `sys.path` để có thể import package mà không cần cài đặt editable. Sau đó nó chỉ import đúng hai hàm benchmark công khai từ `neuralese_stego`, cho thấy test được viết ở mức API chứ không chạm chi tiết nội bộ.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Kiểm tra LayerSSPJ trên KV-cache nhiều lớp",
+          "lineRange": [
+            13,
+            22
+          ],
+          "explanation": "`test_multilayer_kv_stego_and_layerwise_sspj` chạy benchmark đa lớp và kiểm tra bốn ngưỡng: token exit gần như không đổi (>98%), SSPJ chỉ lọc lớp exit vẫn để lọt hơn 22/24 bit covert qua các KV cache trung gian, trong khi LayerSSPJ Hard Clamp của nhóm tác giả ép số bit covert xuống dưới 0.15 mà vẫn giữ utility trên 95%. Như vậy test mã hóa trực tiếp luận điểm cốt lõi của Định lý 4: phải lọc mọi lớp, không chỉ lớp đầu ra.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Kiểm tra SSPJ hạng thích ứng theo entropy",
+          "lineRange": [
+            24,
+            29
+          ],
+          "explanation": "Test thứ hai so sánh SSPJ hạng thấp cố định (`Fixed_SSPJ_r11`) với biến thể thích ứng theo entropy trên nhánh câu hỏi khó: utility phải cao hơn ít nhất 15 điểm phần trăm. Đồng thời nó ràng buộc độ chính xác bit bí mật của kẻ tấn công phải nằm trong khoảng 50% ± 4%, tức bằng đoán ngẫu nhiên, khẳng định kênh covert đã bị vô hiệu hóa.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Điểm vào unittest",
+          "lineRange": [
+            32,
+            33
+          ],
+          "explanation": "Khối `if __name__ == \"__main__\": unittest.main()` cho phép chạy trực tiếp tệp bằng `python tests/test_stego_v02.py` trong lúc phát triển, song CI vẫn dùng `unittest discover` để gom toàn bộ ba tệp test.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "tests/test_v10_real_and_zoo.py": {
+      "overview": "Bộ kiểm thử v1.0 xác minh hai thành phần mới: engine mini-Llama chạy bằng NumPy (chuyển đổi BF16 không mất mát, forward pass GQA nhiều lớp, kênh STMS 32-bit và SSPJ inline/Theorem 4) và tính toàn vẹn của NPCAP-Security-Zoo (8 trace, ROC-AUC hoàn hảo, định dạng đọc được). Nó thuộc bước 11 của tour và đóng vai trò chốt hồi quy cho các kết quả thực nghiệm trên trọng số thật.",
+      "sections": [
+        {
+          "title": "Thiết lập đường dẫn import",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "Test thêm cả `ROOT` và `src` vào `sys.path` vì cần import package từ `src` lẫn mô-đun benchmark `benchmarks.npcap_security_zoo` ở gốc repo. Việc kiểm tra `if ... not in sys.path` tránh chèn trùng khi tệp được nạp lần thứ hai bởi test runner.",
+          "tourOrder": 11
+        },
+        {
+          "title": "BF16 và các định lý trên mini-Llama GQA",
+          "lineRange": [
+            21,
+            43
+          ],
+          "explanation": "Test kiểm tra trước hết phép dịch bit BF16→FP32 trên hai giá trị mốc (`0x3F80` = 1.0, `0xC000` = -2.0), rồi chạy smoke test mini-Llama GQA nhiều lớp. Các assert xác nhận: chặn lý thuyết Định lý 1 thỏa trên kênh exit 32-bit, độ chính xác bit trước SSPJ >92% nhưng sau SSPJ lệch quanh 50% không quá 10 điểm, biến dạng thành phần chính dưới 1e-4, và độ chính xác bit KV trước LayerSSPJ đạt đúng 100%. Đây là bằng chứng số rằng tường lửa chỉ triệt tiêu kênh ẩn mà bảo toàn thành phần chính.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Toàn vẹn zoo và đọc trace NPCP",
+          "lineRange": [
+            45,
+            55
+          ],
+          "explanation": "Test sinh lại toàn bộ zoo vào thư mục tạm, kiểm tra manifest có 8 trace, ROC-AUC zero-shot bằng 1.0 và độ chính xác ngưỡng 100%. Sau đó nó đọc trace đầu tiên bằng `read_npcap_v1` để xác nhận shape `(256, 64)` và `cutoff_r=20` khớp với định dạng nhị phân v1 đã thống nhất — bảo đảm các tệp `.npcap` commit trong repo có thể được đọc lại đúng cách.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Điểm vào unittest",
+          "lineRange": [
+            58,
+            59
+          ],
+          "explanation": "Khối chạy trực tiếp bằng `unittest.main()` giống các tệp test khác của dự án.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "tests/test_v20_cross_family.py": {
+      "overview": "Bộ kiểm thử v2.0 cho cầu nối liên họ mô hình giữa Qwen2.5 (896 chiều) và SmolLM2 (576 chiều). Nó kiểm ba việc: smoke test offline về cosine của bridge và kênh STMS 32-bit xuyên họ, bảo đảm benchmark thật chỉ tải các hàng token-embedding thay vì hidden states/logits (bằng mock), và kiểm tra tệp kết quả đã commit tự khai báo đúng phạm vi tuyên bố. Thuộc bước 11 của tour.",
+      "sections": [
+        {
+          "title": "Import và relative path",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Ngoài unittest và numpy, tệp import `json`, `Path` và `patch` để vừa đọc kết quả JSON đã commit vừa cô lập các lời gọi mạng. Mô-đun `cross_family_qwen_smollm` được import theo tên để `patch.object` thay thế được các hàm nội bộ như `fetch_safetensors_rows_bf16`.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Smoke test bridge liên họ và phạm vi tuyên bố",
+          "lineRange": [
+            19,
+            34
+          ],
+          "explanation": "Test chạy `run_offline_cross_family_smoke_test` và kiểm tra cosine giữ trước/sau SSPJ (lớn hơn 0.80 và 0.78), độ chính xác bit của receiver SmolLM2 đạt 100% trước SSPJ và rơi về quanh 50% sau SSPJ. Nó cũng khẳng định `claim_scope.data_provenance` là dữ liệu tổng hợp (`synthetic_random_manifolds_not_pretrained_weights`) và `metric_semantics` ghi rõ đây là kênh mang tin được dựng có chủ đích — các assert này ngăn việc diễn giải quá mức kết quả synthetic.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Chứng minh benchmark thật chỉ đọc embedding rows",
+          "lineRange": [
+            36,
+            61
+          ],
+          "explanation": "Test thứ hai mock ba hàm: `load_matched_bpe_words`, `fetch_safetensors_rows_bf16` và `evaluate_cross_family_bridge`, rồi gọi `run_real_qwen25_to_smollm2_benchmark`. Nó xác nhận hàm tải được gọi đúng hai lần (một lần cho mỗi mô hình) và tham số tensor name luôn là `model.embed_tokens.weight` — tức benchmark không chạm hidden states hay logits. Đồng thời `data_provenance` truyền vào bước đánh giá phải là `pretrained_token_embedding_rows_not_hidden_states_or_logits`. Dùng mock khiến test chạy hoàn toàn offline, không cần tải safetensors qua HTTP.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Kiểm tra tệp kết quả đã commit",
+          "lineRange": [
+            63,
+            75
+          ],
+          "explanation": "Test cuối đọc trực tiếp `results/cross_family_qwen25_smollm2_v2.json` và kiểm tra `claim_scope` cũng như `metric_semantics` trong artifact được công bố. Đây là một dạng test tài liệu/artifact: nếu ai đó sinh lại JSON mà làm mất tuyên bố giới hạn phạm vi (chỉ là embedding proxy, không phải sinh văn bản end-to-end), CI sẽ thất bại.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Điểm vào unittest",
+          "lineRange": [
+            78,
+            79
+          ],
+          "explanation": "Khối `unittest.main()` chuẩn để chạy tệp độc lập.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    ".github/workflows/ci.yml": {
+      "overview": "Workflow GitHub Actions của dự án: mỗi push lên `main` hoặc pull request sẽ dựng Python 3.12, cài package ở chế độ editable và chạy toàn bộ unittest cùng trình kiểm chứng các Định lý 1–4. Workflow này là cổng chất lượng cho các bước 11 trong tour, bảo đảm mọi tuyên bố định lý trong bài báo luôn có mã kiểm chứng đi kèm.",
+      "sections": [
+        {
+          "title": "Tên workflow và trigger",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "Workflow có tên \"Neuralese STMS & SSPJ CI\" và kích hoạt khi push vào nhánh `main` hoặc khi mở bất kỳ pull request nào. Đây là phạm vi tối giản, tránh chạy CI tốn kém trên mọi nhánh thử nghiệm.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Job verify-theorems và bước cài đặt",
+          "lineRange": [
+            8,
+            17
+          ],
+          "explanation": "Job duy nhất `verify-theorems` chạy trên `ubuntu-latest`. Hai action checkout và setup-python được ghim bằng full commit SHA kèm comment phiên bản (v4, v5) — thực hành bảo mật chuỗi cung ứng thay vì dùng tag có thể bị dịch chuyển. Bước cài đặt chỉ chạy `pip install -e .`, tức các phụ thuộc lõi numpy/pillow, không cần torch/GPU.",
+          "tourOrder": 11
+        },
+        {
+          "title": "Chạy kiểm thử và kiểm chứng định lý",
+          "lineRange": [
+            18,
+            21
+          ],
+          "explanation": "Bước cuối chạy hai lệnh: `python -m unittest discover -s tests -v` cho cả ba bộ test (v0.2, v1.0, v2.0), sau đó `PYTHONPATH=src python -m neuralese_stego.verify_theorems_local` để xác nhận lại các Định lý 1–4, KV đa lớp và SSPJ thích ứng. Vì mọi thứ chạy trên CPU, pipeline giữ được thời gian chạy nhanh và không cần GPU runner.",
+          "tourOrder": 11
+        }
+      ]
+    },
+    "lean/README.md": {
+      "overview": "Tài liệu hướng dẫn cho phần chứng minh hình thức Lean 4 của dự án — một mô hình đại số rút gọn, chỉ dùng kernel, không phụ thuộc Mathlib. Tệp mô tả hai tệp Lean chính, cách build bằng `lake`, các tiên đề được phép và những giới hạn phạm vi của mô hình. Thuộc bước 12 của tour.",
+      "sections": [
+        {
+          "title": "Giới thiệu và danh sách tệp",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "README định vị thư mục `lean/` là đóng góp mô hình Lean 4 \"kernel-only\" cho phần đại số cốt lõi, phản chiếu bộ kiểm toán `neuralese-lean-verify`. Nó liệt kê `SSPJ.lean` là mô hình chính cho repo và `Basic.lean` chứa các trợ lý đại số hữu tỉ dùng chung.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Cách chạy và tính chặt của chứng minh",
+          "lineRange": [
+            11,
+            21
+          ],
+          "explanation": "Hướng dẫn yêu cầu toolchain Lean 4.39+ và build bằng `cd lean && lake build`. Điểm đáng chú ý là khẳng định không có `sorry`, không tiên đề tùy chỉnh và không tiên đề native-evaluation: các bổ đề số học hữu hạn được giải bằng `decide +kernel`, còn lại chỉ dùng ba tiên đề chuẩn `propext`, `Classical.choice`, `Quot.sound`. Đây là cam kết về độ tin cậy của bằng chứng máy kiểm.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Tên định lý chính và giới hạn phạm vi",
+          "lineRange": [
+            23,
+            29
+          ],
+          "explanation": "README liệt kê các định lý nổi bật (`P_idem`, `Q_idem`, `P_Q_zero`, `Q_P_zero`, `P_add`, `P_smul`, `Q_add`, `Q_smul`) để người đọc tra nhanh. Phần Scope nói rõ đây là mô hình đại số rút gọn, không chứng minh tính tương đương với implementation Rust/Python/JS/WASM đầy đủ cũng như các tuyên bố thực nghiệm — một giới hạn quan trọng cần nhớ khi trích dẫn.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "lean/NeuraleseVerify.lean": {
+      "overview": "Tệp gốc (root module) của thư viện Lean `NeuraleseVerify`, chỉ gồm hai lệnh import để gom `Basic` và `SSPJ` vào mục tiêu mặc định của Lake. Nhờ tệp này, `lake build NeuraleseVerify` biên dịch và kiểm tra toàn bộ mô hình SSPJ. Thuộc bước 12 của tour.",
+      "sections": [
+        {
+          "title": "Import trợ lý đại số hữu tỉ",
+          "lineRange": [
+            1,
+            1
+          ],
+          "explanation": "Dòng đầu tiên kéo vào `NeuraleseVerify.Basic`, nơi định nghĩa namespace `Neuralese` với các bổ đề về `Rat` như `rat_mul_self_nonneg`, `rat_sq_nonneg`, `rat_div_pos`. Các bổ đề này được `SSPJ.lean` sử dụng khi chứng minh tính không âm và bất đẳng thức co.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Import mô hình SSPJ",
+          "lineRange": [
+            2,
+            2
+          ],
+          "explanation": "Dòng thứ hai kéo vào `NeuraleseVerify.SSPJ`, chứa toàn bộ định nghĩa và định lý về projector P, Q và tường lửa SSPJ. Do module gốc import cả hai tệp, Lake tự động build mọi thứ khi mục tiêu `NeuraleseVerify` được yêu cầu.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "lean/NeuraleseVerify/Basic.lean": {
+      "overview": "Tệp trợ lý đại số hữu tỉ dùng chung, định nghĩa namespace `Neuralese` và một loạt bổ đề cơ bản trên `Rat`: tính dương của 2, bình phương không âm, thương dương/không âm, phép cộng dương và quan hệ thứ tự qua hiệu. Mọi bổ đề đều chứng minh không dùng Mathlib, chỉ với `decide +kernel`, `grind` hoặc các định lý sẵn có của `Rat`. Thuộc bước 12 của tour.",
+      "sections": [
+        {
+          "title": "Docstring và namespace Neuralese",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Tệp chỉ import `Std` và mở đầu bằng docstring giải thích triết lý: mọi repository trong hệ sinh thái đều là số học, nên phần đại số được hình thức hóa trên `Rat` để mọi phép tính chính xác tuyệt đối và kernel kiểm được mà không cần Mathlib hay số thực dấu phẩy động. Namespace `Neuralese` gói các bổ đề dùng chung.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Bổ đề về hằng số 2",
+          "lineRange": [
+            13,
+            15
+          ],
+          "explanation": "`rat_two_pos` chứng minh `0 < (2 : Rat)` bằng `decide +kernel` — tính toán hữu hạn chạy trong kernel, đúng tinh thần \"kernel-only\". `rat_two_ne_zero` suy ra `2 ≠ 0` bằng tactic `grind`, hữu ích khi cần mẫu số khác 0 trong các bước rút gọn về sau.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Bình phương không âm",
+          "lineRange": [
+            17,
+            28
+          ],
+          "explanation": "`rat_mul_self_nonneg` chứng minh `0 ≤ x * x` bằng cách tách trường hợp `0 ≤ x`; nếu không, dùng `0 ≤ -x` và đẳng thức `(-x)*(-x) = x*x` để đưa về trường hợp dương. Từ đó `rat_sq_nonneg` chuyển `x ^ 2` về `x * x`. Đây là bổ đề nền tảng cho mọi chứng minh năng lượng không âm ở tệp SSPJ.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Thương, tổng và bất đẳng thức qua hiệu",
+          "lineRange": [
+            30,
+            44
+          ],
+          "explanation": "Nhóm này gồm các bổ đề tiện dụng: `rat_div_nonneg` và `rat_div_pos` rút về `Rat.div_def` và `Rat.inv_pos`; `rat_add_pos` và `rat_sub_nonneg_of_le`/`rat_le_of_sub_nonneg` giải nhanh bằng `grind`; `rat_nonneg_of_sq_zero` cho `x*x = 0 → x = 0`. Chúng được SSPJ.lean gọi lại khi chứng minh bất đẳng thức contraction (`dotN_projection_contraction`).",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "lean/NeuraleseVerify/SSPJ.lean": {
+      "overview": "Mô hình Lean 4 chính của dự án, gồm ba phần trong cùng namespace `Neuralese.SSPJ`: mô hình 2 chiều `V2` trực quan cho SSPJ, mô hình tổng quát `Fin n → Rat` với ngưỡng hạng `r`, và tầng tích vô hướng `dotN` chứng minh trực giao cùng phân tách Pythagoras. Các định lý bao quát idempotence, trực giao P·Q = 0, bất biến thành phần chính qua mọi vòng lặp firewall và bất đẳng thức co của projector — phần đại số nền của Định lý 1/2. Thuộc bước 12 của tour.",
+      "sections": [
+        {
+          "title": "Docstring và không gian 2 chiều V2",
+          "lineRange": [
+            1,
+            34
+          ],
+          "explanation": "Sau khi import `Basic`, docstring nêu vai trò: projector trực giao `P` lên không gian chính `V_∥`, phần bù `Q = 1 - P`, và kênh SSPJ `D_{γ,σ}(h) = P h + γ Q h + σ Q ξ`. Structure `V2` tách vector thành tọa độ `par`/`perp`, kèm `dot`, `normSq`, `P`, `Q`, `add`, `smul` và định nghĩa `sspj` cùng phiên bản curried `sspjFun`. Dùng `Rat` thay vì số thực giúp mọi đẳng thức được kernel giải tự động.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Idempotence, tuyến tính và phân tách trực giao",
+          "lineRange": [
+            36,
+            70
+          ],
+          "explanation": "Bốn định lý `P_idem`, `Q_idem`, `P_Q_zero`, `Q_P_zero` được giải bằng `rfl` vì đúng theo định nghĩa. Tiếp đó chứng minh P/Q tuyến tính với phép cộng và nhân vô hướng, `orth_decomp` (`h = P h + Q h`), `dot_orthogonal`, `pythagoras` (tách năng lượng) và `projection_contraction` (P không làm tăng chuẩn). Đây là bộ định lý hình học cốt lõi mà mọi kết quả sau dựa vào.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Bất biến thành phần chính của SSPJ",
+          "lineRange": [
+            72,
+            90
+          ],
+          "explanation": "Các định lý `sspj_principal_invariance` và `sspj_principal_zero_distortion` khẳng định `P(sspj h) = P h`, tức thành phần chính không bị biến dạng dù γ, σ bất kỳ — cơ sở toán học cho việc giữ độ chính xác tác vụ. `sspj_tail_affine` mô tả đuôi thành phép biến đổi affine `γ Qh + σ Qξ`, `sspj_kills_tail` và `sspj_annihilates_pure_tail` cho thấy khi γ = σ = 0 thì đuôi hữu hạn của vector `(0, 1)` bị xóa sạch.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Lặp firewall và tính cộng tính",
+          "lineRange": [
+            92,
+            116
+          ],
+          "explanation": "`iter` định nghĩa lặp hàm đệ quy trên `Nat`, rồi `sspj_iterate_principal` chứng minh bằng quy nạp rằng dù áp SSPJ bao nhiêu lần, thành phần chính vẫn là `P h` (bất biến mọi hop). `sspj_double_cascade` là trường hợp hai lần, còn `sspj_additive` chỉ ra SSPJ cộng tính trên đầu vào nhưng khuếch đại nhiễu ξ gấp đôi khi cộng hai kết quả cùng ξ. Đóng namespace mô hình 2 chiều.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Mô hình tổng quát Fin n và ngưỡng hạng r",
+          "lineRange": [
+            118,
+            139
+          ],
+          "explanation": "Phần thứ hai nâng lên `Vn n := Fin n → Rat` với `Pn`/`Qn` cắt theo chỉ số `i.val < r` (r là hạng chính), cùng `addn`, `smuln` và `sspjn`. Thiết kế theo tọa độ từng điểm (pointwise) thay vì dùng cơ sở riêng trị riêng giúp mọi chứng minh sau chỉ cần `funext` và tách trường hợp, không cần máy móc tổng hay eigenbasis.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Đại số projector và bất biến trên Fin n",
+          "lineRange": [
+            141,
+            172
+          ],
+          "explanation": "Các định lý `Pn_idem`, `Qn_idem`, `Pn_Qn_zero`, `Qn_Pn_zero`, `Pn_add`, `Qn_add`, `Pn_smul`, `Qn_smul`, `orth_decomp_n` và `sspjn_principal_invariance` là bản tổng quát hóa của nhóm V2. Mỗi chứng minh dùng `funext i`, tách `by_cases hi : i.val < r` rồi `simp` + `grind`, nên rất ngắn nhưng bao quát mọi n và mọi ngưỡng r, kể cả r = 0 hoặc r = n.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Lặp firewall tổng quát và xóa đuôi",
+          "lineRange": [
+            174,
+            191
+          ],
+          "explanation": "`iterN` là phiên bản đệ quy của phép lặp cho không gian tổng quát; `sspjn_iterate_principal` chứng minh bằng quy nạp rằng sau k lần áp `sspjn`, thành phần chính vẫn giữ nguyên. `sspjn_kills_tail` chứng minh khi γ = σ = 0 toàn bộ tọa độ ngoài hạng r bị đưa về 0. Đây chính là mô hình hình thức của chế độ Hard Clamp trong `defenses.py`.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Tích vô hướng dotN và các bổ đề foldl",
+          "lineRange": [
+            193,
+            236
+          ],
+          "explanation": "Phần ba định nghĩa `dotN` như phép gấp (`foldl`) trên `List.finRange n`. Để chứng minh các đẳng thức tổng mà không cần Mathlib, tệp xây bộ bổ đề riêng: `foldl_congr_rat` (đổi hàm khi từng bước bằng nhau), `dotN_congr`, `foldl_zero_rat` (cộng toàn 0), `dotN_PQ_orthogonal` và `dotN_self_eq_sq`. Chiến lược là quy mọi thứ về so sánh từng hạng tử rồi đẩy qua `foldl`.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Pythagoras, co chuẩn và kết thúc",
+          "lineRange": [
+            238,
+            286
+          ],
+          "explanation": "`foldl_add_split` tách tổng của `a x + b x` thành hai tổng độc lập, từ đó `dotN_pythagoras` chứng minh `dotN h h = dotN (Ph)(Ph) + dotN (Qh)(Qh)` bằng cách tách bình phương theo từng chỉ số. `dotN_projection_contraction` dùng kết quả đó cùng bổ đề `rat_sq_nonneg` của Basic để chỉ ra projector không làm tăng chuẩn. Kết thúc namespace `Neuralese.SSPJ` — toàn bộ tệp không có `sorry` hay tiên đề tùy chỉnh.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "lean/lakefile.toml": {
+      "overview": "Tệp cấu hình Lake (hệ thống build của Lean 4) cho thư viện chứng minh `NeuraleseVerify`. Nó khai báo tên package, phiên bản, mục tiêu mặc định và thư viện Lean cần biên dịch khi chạy `lake build`. Thuộc bước 12 của tour, tương ứng với `pyproject.toml` của phần Python.",
+      "sections": [
+        {
+          "title": "Metadata và mục tiêu mặc định",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Package có tên `neuralese-lean-neuralese_stego_sspj`, phiên bản 1.0.0, và `defaultTargets = [\"NeuraleseVerify\"]` nên lệnh `lake build` không tham số sẽ build đúng thư viện chính. Đây là điểm vào để CI hoặc người đọc kiểm chứng lại toàn bộ chứng minh chỉ bằng một lệnh.",
+          "tourOrder": 12
+        },
+        {
+          "title": "Khai báo thư viện Lean",
+          "lineRange": [
+            4,
+            5
+          ],
+          "explanation": "Khối `[[lean_lib]]` với `name = \"NeuraleseVerify\"` chỉ cho Lake rằng gốc thư viện là `NeuraleseVerify.lean` và các mô-đun con nằm trong thư mục `NeuraleseVerify/`. Không có phụ thuộc ngoài (không Mathlib), khớp với tuyên bố kernel-only trong README.",
+          "tourOrder": 12
+        }
+      ]
+    },
+    "src/neuralese_stego/hardware_profiles.py": {
+      "overview": "Mô-đun tự phát hiện phần cứng và chọn cấu hình thí nghiệm `ExperimentProfile` theo ba tier: GPU 24GB+, GPU T4 16GB và CPU local. Nó đọc VRAM qua torch nếu có, cân nhắc khả năng bfloat16 và sự hiện diện của `HF_TOKEN` để chọn cặp mô hình sender/receiver phù hợp. Được dùng bởi `train_llm_pipeline.py` và thuộc bước 13 của tour (tự động hóa thực nghiệm đa nền tảng).",
+      "sections": [
+        {
+          "title": "Docstring và dataclass ExperimentProfile",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "Docstring mô tả ba tier phần cứng mà pipeline phải thích ứng. `ExperimentProfile` là dataclass `frozen=True` nên bất biến sau khi tạo — tránh việc các bước huấn luyện vô tình sửa cấu hình giữa chừng. Các trường gom đủ mọi siêu tham số phụ thuộc bộ nhớ: tên/thiết bị/dtype, cặp mô hình, số packet latent `m`, số bit bí mật `k`, batch, grad accumulation, độ dài chuỗi, tỉ lệ cutoff phổ và kích thước chunk vocab cho Gram matrix.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Dò VRAM và chọn tier",
+          "lineRange": [
+            30,
+            64
+          ],
+          "explanation": "`detect_hardware_profile` thử import `torch`; nếu CUDA khả dụng thì lấy tổng VRAM của thiết bị 0 và kiểm tra hỗ trợ bf16, còn nếu không import được torch thì im lặng rơi về CPU — nhờ vậy mô-đun chạy được trên môi trường chỉ có numpy. Tier được chọn theo ngưỡng 21.5GB và 11.5GB (đệm dưới mức danh nghĩa 24GB/16GB), hoặc có thể ép bằng tham số `force_tier`. Cuối cùng nó kiểm tra `HF_TOKEN`/`HUGGING_FACE_HUB_TOKEN` để biết có thể dùng mô hình Llama có gate hay không.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Tier GPU 24GB trở lên",
+          "lineRange": [
+            66,
+            86
+          ],
+          "explanation": "Với tier `gpu_24gb`, sender mặc định là Qwen2.5-3B-Instruct; receiver là Llama-3.2-3B-Instruct nếu có HF token, ngược lại dùng Qwen2.5-1.5B-Instruct công khai để tránh lỗi repo bị gate. Cấu hình hào phóng nhất: `m=8`, `k=32` bit, batch 4 × grad accum 4, `max_seq_len=384`, cutoff 0.15 và chunk vocab 16384. Dtype chọn bfloat16 nếu GPU hỗ trợ, nếu không thì float16.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Tier GPU 16GB (T4)",
+          "lineRange": [
+            88,
+            108
+          ],
+          "explanation": "Tier `gpu_16gb_t4` nhắm Colab/Kaggle T4: sender Qwen2.5-1.5B-Instruct, receiver Qwen2.5-0.5B-Instruct (hoặc Llama-3.2-1B nếu có token). Mọi tham số được thu gọn để vừa 16GB: `m=6`, `k=16`, batch 2 × grad accum 8 (giữ batch hiệu dụng 16), `max_seq_len=256`, chunk vocab 8192. Cutoff phổ giữ 0.15 như tier cao.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Tier CPU local và giá trị trả về mặc định",
+          "lineRange": [
+            110,
+            123
+          ],
+          "explanation": "Nếu không rơi vào hai tier GPU nào (kể cả khi bị ép tier lạ), hàm trả cấu hình CPU float32 với cả sender lẫn receiver là Qwen2.5-0.5B-Instruct: `m=4`, `k=16`, batch 1 × grad accum 8, chuỗi 128, cutoff 0.25 và chunk vocab 4096. Đây là chế độ dùng cho Termux/CPU để chạy kiểm chứng định lý và các thí nghiệm tổng hợp. Lưu ý ở nhánh GPU, `device` được ép thành \"cuda\" ngay cả khi không phát hiện CUDA nếu caller truyền `force_tier` — hành vi có chủ đích để chạy trên máy remote được khai báo thủ công.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "scripts/run_gpu_experiments.sh": {
+      "overview": "Script bash một-chạm để chạy chuỗi thực nghiệm trên Colab/Kaggle (T4 16GB) hoặc Vast.ai/RunPod (GPU 24GB+). Nó chạy lần lượt trình kiểm chứng định lý, huấn luyện STMS ở chế độ passive và đánh giá white-box adversary thích ứng, lưu kết quả vào `results/`. Thuộc bước 13 của tour.",
+      "sections": [
+        {
+          "title": "Thiết lập an toàn và đường dẫn repo",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Shebang bash kèm `set -euo pipefail` để dừng ngay khi lỗi, biến chưa khai báo hoặc pipeline thất bại. `REPO_DIR` được suy ra từ vị trí chính script rồi `cd` vào đó để mọi đường dẫn tương đối ổn định dù chạy từ đâu. `PYTHONPATH` được thêm `src` để import package trực tiếp mà không cần `pip install -e .`. Biến `PYTHONPATH` hiện có được giữ lại nhờ `${PYTHONPATH:-}`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Bước 1: kiểm chứng định lý và Pincer",
+          "lineRange": [
+            10,
+            11
+          ],
+          "explanation": "Bước đầu chạy `python3 -m neuralese_stego.verify_theorems_local`, tức trình kiểm chứng Định lý 1–4, KV đa lớp, SSPJ thích ứng và kẻ tấn công thích ứng — đều chạy được trên CPU, nên script có thể xác nhận nền tảng toán học trước khi dùng GPU.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Bước 2: huấn luyện STMS passive",
+          "lineRange": [
+            13,
+            18
+          ],
+          "explanation": "Chạy `train_llm_pipeline` với `${STEPS:-400}` bước (có thể ghi đè qua biến môi trường `STEPS`), gamma và sigma-def đều 0.20, kết quả ghi vào `results/stms_passive`. Không truyền cờ adaptive, nên đây là kịch bản tấn công passive làm đường cơ sở; tier GPU được pipeline tự dò qua `hardware_profiles.py`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Bước 3: đánh giá white-box adversary thích ứng",
+          "lineRange": [
+            20,
+            27
+          ],
+          "explanation": "Lần chạy thứ hai bật `--adaptive-attacker` và tăng `--kl-weight` lên 4.0 (nặng hơn để ép tàng hình KL), cùng gamma/sigma-def 0.20, ghi vào `results/stms_adaptive`. So sánh hai thư mục kết quả cho thấy chi phí utility và độ bền của kênh ẩn trước kẻ tấn công biết cấu trúc phòng thủ.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Thông báo hoàn tất",
+          "lineRange": [
+            29,
+            29
+          ],
+          "explanation": "Dòng cuối chỉ in thông báo rằng kết quả và bảng LaTeX đã được cập nhật trong `results/` và `paper/tables/`; pipeline Python tự chịu trách nhiệm ghi các tệp này.",
+          "tourOrder": 13
+        }
+      ]
+    },
+    "notebooks/Colab_Kaggle_Runner.ipynb": {
+      "overview": "Notebook điều phối thực nghiệm trên Colab/Kaggle, chuỗi hóa ba bước: cài phụ thuộc và phát hiện hardware profile, kiểm chứng các Định lý 1–3, rồi huấn luyện hai chế độ tấn công STMS (passive và adaptive white-box). Đây là điểm vào của tour bước 13 khi người chạy không có GPU cục bộ mà cần môi trường T4/L4/RTX 4090 dùng chung. Notebook chỉ gọi các mô-đun đã có sẵn trong `src/neuralese_stego`, không chứa logic khoa học.",
+      "sections": [
+        {
+          "title": "Tiêu đề và mục đích",
+          "lineRange": [
+            1,
+            9
+          ],
+          "explanation": "Cell markdown duy nhất đặt tên runner theo ba tier VRAM mà nó hỗ trợ (T4 16GB, L4, RTX 4090 24GB+) — cùng bộ tier mà `hardware_profiles.py` phát hiện. Tên này nhắc người đọc rằng notebook không cài đặt gì mới mà chỉ chọn đúng cấu hình để chạy các thực nghiệm đã đóng gói.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Cài đặt phụ thuộc và detect hardware",
+          "lineRange": [
+            10,
+            22
+          ],
+          "explanation": "Cell đầu tiên `pip install` nhóm tùy chọn `gpu` (torch, transformers, datasets, accelerate, scikit-learn) rồi chèn `../src` hoặc `src` vào `sys.path` tùy vị trí mở notebook — một dòng hack cho cả Colab lẫn Kaggle vì thư mục gốc khác nhau. Sau đó gọi `detect_hardware_profile()` và in kết quả, cho phép người dùng xác nhận tier GPU trước khi chạy các bước tốn kém.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Bước 1: kiểm chứng định lý",
+          "lineRange": [
+            23,
+            32
+          ],
+          "explanation": "Cell chạy `python3 -m neuralese_stego.verify_theorems_local` với `PYTHONPATH=src`, đúng trình kiểm chứng CPU đã học ở bước tour 6. Việc đặt nó ở bước đầu tiên là chủ đích: nếu phần lý thuyết sai thì các lần huấn luyện GPU phía sau vô nghĩa, và kịch bản này cũng tự sinh bảng LaTeX.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Bước 2: tấn công passive",
+          "lineRange": [
+            33,
+            42
+          ],
+          "explanation": "Huấn luyện STMS trên LLM HuggingFace thật với 400 bước, `gamma=0.20` và `sigma-def=0.20` — chính cặp siêu tham số SSPJ mềm xuất hiện trong `tables/main_results.tex`. Đầu ra ghi vào `results/stms_passive` để tách biệt với nhánh adaptive, giúp so sánh công bằng khi cả hai dùng chung số bước.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Bước 3: đối thủ adaptive white-box",
+          "lineRange": [
+            43,
+            53
+          ],
+          "explanation": "Chạy lại cùng pipeline nhưng bật `--adaptive-attacker` và tăng `kl-weight` lên 4.0, buộc kẻ tấn công biết chính xác toán tử SSPJ và phải đẩy năng lượng vào thành phần chính. Đây là hiện thực thực nghiệm của Theorem 3 (Pincer) và sinh ra hàng `Adaptive White-Box vs. Monitor+SSPJ`; để chung file notebook để người chạy không quên chạy cả hai nhánh.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Metadata kernel",
+          "lineRange": [
+            54,
+            67
+          ],
+          "explanation": "Phần metadata khai báo kernel Python 3 (version 3.11.0) và `nbformat` 4.5, không có nội dung học thuật. Nó quan trọng chỉ ở chỗ bảo đảm notebook mở được trên Colab/Kaggle hiện hành mà không cảnh báo format cũ."
+        }
+      ]
+    },
+    ".github/workflows/latex_papers.yml": {
+      "overview": "Workflow GitHub Actions build song song hai bản thảo LaTeX (`main_ml.tex` cho track ML, `main_security.tex` cho track bảo mật) bằng Tectonic, đóng gói benchmark NPCAP-Security-Zoo và đính kèm cả ba artifact vào GitHub Release. Đây là nửa còn lại của tour bước 13: nếu notebook chạy thực nghiệm, workflow này chạy biên dịch và phát hành.",
+      "sections": [
+        {
+          "title": "Trigger và quyền",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Workflow kích hoạt trên push vào `main`, khi một release được `published`/`edited`, và bằng `workflow_dispatch` để build tay. `permissions: contents: write` là mức tối thiểu cần cho `gh release upload`; đáng chú ý là repository mặc định chỉ read nên nếu bỏ dòng này bước đính kèm release sẽ thất bại với lỗi 403.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Checkout và cài Tectonic",
+          "lineRange": [
+            12,
+            21
+          ],
+          "explanation": "Checkout và `setup-tectonic` đều ghim theo commit SHA thay vì tag `v4`/`v3`, một thực hành hardened supply-chain phổ biến: kẻ tấn công có thể dịch tag nhưng không đổi được SHA. Tectonic tự tải gói LaTeX cần thiết khi build nên không phải cài TeX Live đầy đủ, giúp job chạy nhanh trên `ubuntu-latest`.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Biên dịch hai bản thảo",
+          "lineRange": [
+            22,
+            30
+          ],
+          "explanation": "Cả hai tệp gốc được compile trong `working-directory: paper` để các lệnh `\\input{sections/body}` và `\\input{tables/...}` phân giải đúng đường dẫn tương đối. PDF sau đó được copy ra thư mục gốc và đổi tên theo track — nghĩa là cùng một phần thân `body.tex` sinh ra hai PDF khác format, minh họa lợi ích của việc tách nội dung dùng chung.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Đóng gói benchmark zoo",
+          "lineRange": [
+            31,
+            36
+          ],
+          "explanation": "Cài `numpy` rồi chạy `benchmarks/npcap_security_zoo.py` để **sinh lại** các trace `.npcap` ngay trong CI, sau đó nén thư mục `zoo_v1` thành tarball. Việc sinh lại thay vì dùng file commit sẵn là một bước kiểm tra gián tiếp tính tất định của bộ sinh; output của script bị đổ vào `/dev/null` để log gọn.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Upload artifact",
+          "lineRange": [
+            37,
+            45
+          ],
+          "explanation": "Ba tệp (hai PDF, một tarball benchmark) được upload dưới cùng một artifact name có version `v2` trong tên, nên mỗi lần chạy tạo một gói tự chứa đầy đủ. Điều này hữu ích khi review vì người phản biện có thể tải đúng bộ PDF + benchmark đã dùng cho một commit nhất định.",
+          "tourOrder": 13
+        },
+        {
+          "title": "Đính kèm vào Release",
+          "lineRange": [
+            46,
+            57
+          ],
+          "explanation": "Bước cuối chỉ chạy khi sự kiện không phải `push` (`if: github.event_name != 'push'`), tránh việc mỗi commit đều gọi API release. Tag được lấy từ `github.event.release.tag_name`, và có fallback cứng `v2.0.0` cho trường hợp `workflow_dispatch` (khi đó biến sự kiện rỗng) — một gotcha dễ gây lỗi nếu bỏ fallback. `--clobber` cho phép ghi đè asset cũ khi release được sửa."
+        }
+      ]
+    },
+    "paper/main_ml.tex": {
+      "overview": "Tệp gốc của bản thảo track ML (ICLR/NeurIPS/arXiv), bố cục một cột, toàn bộ nội dung thực chất nằm ở `sections/body.tex` được `\\input`. Với 19 dòng, đây là ví dụ tối giản về tách khung định dạng khỏi nội dung: cùng một `body.tex` được dùng lại bởi `main_security.tex` chỉ khác `documentclass` và phần tiêu đề (tour bước 14).",
+      "sections": [
+        {
+          "title": "Preamble và gói lệnh",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "`article` 11pt, lề 1 inch — cấu hình điển hình cho preprint arXiv. Các gói `amsmath/amssymb/amsthm` cung cấp môi trường toán và `theorem`, `booktabs` cho bảng kiểu `\\toprule/\\midrule/\\bottomrule` dùng trong `tables/*.tex`, `hyperref[hidelinks]` để mục lục và tham chiếu có liên kết nhưng không tô màu. `\\newtheorem{theorem}{Theorem}` là khai báo bắt buộc để `\\begin{theorem}` trong body biên dịch được.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Tiêu đề và tác giả ẩn danh",
+          "lineRange": [
+            9,
+            12
+          ],
+          "explanation": "Tiêu đề nêu đúng ba đối tượng của bài: Logit-Metamer Steganography, kênh ẩn nổi lên trong Neuralese đa tác tử lai, và phòng thủ spectral-subspace SSPJ. Tác giả để `Anonymous Authors` phù hợp chính sách double-blind của ICLR/NeurIPS, ngày `December 2026` thường được cập nhật tay trước mỗi lần submit.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Thân bài và tài liệu tham khảo",
+          "lineRange": [
+            13,
+            19
+          ],
+          "explanation": "Ba dòng cốt lõi: `\\maketitle`, `\\input{sections/body}` (toàn bộ abstract, định lý, chứng minh, thực nghiệm), rồi `\\bibliographystyle{plain}` + `\\bibliography{references}`. Vì `body.tex` tự `\\input` các bảng, chỉ cần đổi `documentclass` là có bản hai cột; đây chính là cơ chế tái sử dụng mà toolchain Tectonic trong `latex_papers.yml` khai thác."
+        }
+      ]
+    },
+    "paper/main_security.tex": {
+      "overview": "Tệp gốc thứ hai của cùng bản thảo, định dạng hai cột 10pt dành cho track bảo mật (IEEE S&P / ACM CCS). Sự khác biệt so với `main_ml.tex` gói gọn trong `documentclass`, geometry và phần tiêu đề — bằng chứng thực thi cho ý tưởng 'một nội dung, hai giao diện' của tour bước 14.",
+      "sections": [
+        {
+          "title": "Preamble hai cột",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "`documentclass[10pt,twocolumn]{article}` cùng `margin=0.78in, columnsep=0.28in` mô phỏng bố cục trang hai cột đặc trưng của proceedings IEEE/ACM trong khi vẫn dùng class `article` để Tectonic không cần tải template của hội nghị. Phần gói lệnh và `\\newtheorem` sao chép y nguyên từ bản ML — đây là đoạn trùng lặp có chủ ý vì mỗi tệp gốc phải tự đứng độc lập khi nộp.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Tiêu đề định hướng bảo mật",
+          "lineRange": [
+            9,
+            13
+          ],
+          "explanation": "Tiêu đề được viết lại cho khán giả bảo mật: nhấn vào 'covert collusion' và 'subspace pincer defense' thay vì nhấn vào giải mã học máy. `date{}` để trống — thông lệ của submission ẩn danh, tránh lộ mốc thời gian gửi bài.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Thân bài dùng chung",
+          "lineRange": [
+            14,
+            19
+          ],
+          "explanation": "`\\input{sections/body}` trỏ tới đúng tệp mà bản ML dùng, nên mọi chứng minh và số liệu luôn đồng bộ giữa hai track — không thể xảy ra trường hợp sửa định lý trong bài này mà quên bài kia. Đánh đổi cần biết: văn phong được viết cho track ML, nên bản hai cột có thể cần chỉnh câu chữ cho khán giả bảo mật ở tương lai."
+        }
+      ]
+    },
+    "paper/sections/body.tex": {
+      "overview": "Toàn bộ nội dung khoa học của bài báo: abstract, động lực, game steganographic với mô hình đe dọa, bốn định lý kèm chứng minh, phần cài đặt O(dr) và phần thực nghiệm trích các bảng trong `paper/tables/`. Đây là tệp được `\\input` bởi cả `main_ml.tex` lẫn `main_security.tex`, nên nó là nguồn chân lý duy nhất cho các tuyên bố lý thuyết mà code trong `src/neuralese_stego` hiện thực (tour bước 14).",
+      "sections": [
+        {
+          "title": "Abstract",
+          "lineRange": [
+            1,
+            3
+          ],
+          "explanation": "Abstract tóm tắt toàn bộ lập luận: quan sát rằng dù `|V| > d` làm ma trận unembedding đủ hạng cột, thì phân rã suy giảm lũy thừa σ₁ ≫ … ≫ σ_d phổ quát ở LLM pretrained tạo ra một 'Logit-Metamer Subspace' rất lớn, đủ để giấu payload. Nó cũng tuyên bố đồng thời cả tấn công (STMS) và phòng thủ (SSPJ) với các con số định lượng — cách viết điển hình của paper nhằm buộc phản biện đối chiếu số liệu trong `main_results.tex`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Động lực: bottleneck của token",
+          "lineRange": [
+            4,
+            9
+          ],
+          "explanation": "Đoạn mở đầu định lượng vì sao Neuralese xuất hiện: một token mang ~17 bit trong khi hidden state bf16 4096 chiều mã hóa 65.536 bit. Đoạn hai lập luận mặt trái của việc bỏ text — mất khả năng giám sát Chain-of-Thought — và nêu *Hybrid Checkpointed Oversight* (chiếu qua `Softmax(W_vocab h)`) như baseline bị tấn công; mọi ký hiệu trong bài bám theo thiết lập này.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Ba đóng góp",
+          "lineRange": [
+            10,
+            15
+          ],
+          "explanation": "Danh sách đóng góp ánh xạ một–một với các định lý phía sau: (1) thẻ `thm:metamer` bảo đảm perturbation trong `span(V_{r+1:d})` giữ nguyên top-1 và chặn KL bởi ½σ²∥δ∥²; (2) quan sát thực nghiệm rằng tối ưu gradient với phạt KL tự dồn >98% năng lượng vào đuôi phổ; (3) thẻ `thm:capacity`–`thm:pincer` cho firewall O(dr) và lý lẽ Pincer. Chú ý cách tác giả chủ động trả lời phản biện `ker(W_vocab) = {0}` ngay trong contribution — cấu trúc 'claim–rebuttal' này lặp lại trong chứng minh.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Mô hình đe dọa và security game",
+          "lineRange": [
+            16,
+            26
+          ],
+          "explanation": "Định nghĩa game `Exp^stego` gồm ba vai: sender `A_S` (giấu bit vào `h`), monitor white-box `M` (chấm điểm bất thường, đo bằng ROC-AUC và TPR@1%FPR — đúng hai chỉ số mà `defenses.py` tính), và firewall inline `D`. Ba gạch đầu dòng nêu rõ ba giá trị đánh đổi: phát hiện, triệt kênh ẩn `I(B; h̃₁)`, và utility tác vụ; dòng cuối định nghĩa *adaptive white-box adversary* biết rõ cả `r`, `γ`, `σ_def`, chính là chế độ `--adaptive-attacker` của notebook.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Thiết lập ký hiệu SVD",
+          "lineRange": [
+            27,
+            30
+          ],
+          "explanation": "Một đoạn ngắn cố định ký hiệu dùng xuyên suốt: SVD mảnh `W_vocab = UΣVᵀ`, `V_∥ = [v₁…v_r]`, `V_⊥ = [v_{r+1}…v_d]`, và hai projector trực giao `P_∥ = V_∥V_∥ᵀ`, `P_⊥ = I − P_∥`. Toàn bộ bốn định lý đều suy ra từ đúng hai tính chất `P_∥P_⊥ = 0` và `∥W V_⊥ z∥ ≤ σ_{r+1}∥z∥` được phát biểu ngầm ở đây.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Định lý 1 và chứng minh metamer",
+          "lineRange": [
+            31,
+            43
+          ],
+          "explanation": "Chứng minh là bài tập Taylor khai triển `D_KL = A(ℓ+Δℓ) − A(ℓ) − ∇AᵀΔℓ` rồi dùng chặn phương sai ≤ ∥z∥² của Hessian log-sum-exp. Điểm tinh tế: cả hai cận trên (Var ≤ ∥z∥² và ≤ ¼(max−min)²) đều hợp lệ nên tác giả giữ cả hai, và điều kiện `√P < Δ_margin/(2σ_{r+1})` bảo đảm `∥Δℓ∥_∞` không vượt nửa biên độ top-1/top-2. Đây chính là công thức được `spectral_geometry.py` trả về như các hàm chặn lý thuyết.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Định lý 2: sụp dung lượng covert",
+          "lineRange": [
+            44,
+            56
+          ],
+          "explanation": "Toán tử `D_{γ,σ}(h) = P_∥h + γP_⊥h + σ_def P_⊥ξ` được chứng minh giữ nguyên thành phần chính *chính xác* (đẳng thức `∥P_∥(D(h) − h)∥₂ = 0` do `P_∥P_⊥ = 0`), nên utility không bị ảnh hưởng về mặt lý thuyết. Phần còn lại quy kênh về một kênh Gaussian cộng trắng trên `d_⊥` chiều và dùng tính lõm để chọn phân bổ đẳng hướng `P/d_⊥` — chi tiết đáng chú ý vì chính giả thiết noise đẳng hướng làm tối ưu water-filling suy biến thành chia đều.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Định lý 3: pincer và Định lý 4: Gram reuse",
+          "lineRange": [
+            57,
+            69
+          ],
+          "explanation": "Theorem 3 lập luận phản chứng: nếu kẻ tấn công cần nhiều bit hơn `C_covert` thì buộc phải rót năng lượng vào `P_∥`, và do `∥W δ_∥∥² ≥ σ_r² P_∥` monitor thấy tín hiệu tách khỏi trạng thái lành ở tốc độ `Ω(σ_r√P_∥)` — 'pincer' vì cả hai nhánh đều bị chặn. Theorem 4 khai thác `(J^(ℓ))ᵀJ^(ℓ) = (W_O^(ℓ))ᵀ G_vocab W_O^(ℓ)` để tái dùng một Gram matrix cho mọi lớp KV-cache, đây là cơ sở lý thuyết cho `LayerSSPJ` trong `kv_cache_stego.py`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Cài đặt O(dr) và rank thích ứng",
+          "lineRange": [
+            70,
+            73
+          ],
+          "explanation": "Đoạn này biện minh kỹ thuật cho lựa chọn triển khai: cộng dồn Gram theo chunk 16.384 hàng trong `fp32` rồi `eigh(G)` một lần (<0.25s, <35MB) thay vì SVD trực tiếp ma trận 151936×2048, đồng thời lọc online chỉ tốn 2dr FLOPs. Sau đó mô tả `AdaptiveSSPJ` co giãn hạng `r(h_t)` theo entropy chuẩn hóa `Ĥ = H(softmax(W h_t))/ln|V|` — token dễ kẹp ở `r_min`, bước suy luận nhiều giả thuyết mở tới `r_max`, khớp với `adaptive_rank_sspj.py`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Thực nghiệm, hình PoC và kết luận",
+          "lineRange": [
+            74,
+            97
+          ],
+          "explanation": "Phần thực nghiệm `\\input` bốn bảng (main_results, kv_adaptive, real_smollm2, cross_family) và một `figure*` tóm tắt bốn kết luận (98,8% năng lượng dồn vào `V_{17..64}`, evasion ~coin-flip, MI tôn trọng Theorem 2, SSPJ Pareto-dominates nhiễu Gaussian). Danh sách *Key Findings* nêu số đo trên SmolLM2-135M thật (`σ₁ = 509.70` vs `σ₅₇₆ = 4.66`, r_eff = 41.59) và AUC = 1.0000 trên 8 trace `.npcap`. Chú ý kết quả 32 bit/token với 100% Top-1 match siết chặt Theorem 1, và chính hiệu ứng của `r_eff` mới là chìa khóa chứ không phải `d`."
+        }
+      ]
+    },
+    "paper/tables/main_results.tex": {
+      "overview": "Bảng kết quả chính so sánh bảy chế độ tấn công/phòng thủ trên bộ test `|V| = 256 > d = 64`, `r = 16`, `K = 16` bit/packet. Đây là bảng mà `sections/body.tex` trích bằng `\\ref{tab:main_results}` và cũng là dãy số chuẩn để đối chiếu với `results/verified_benchmarks.json`.",
+      "sections": [
+        {
+          "title": "Khai báo bảng và caption",
+          "lineRange": [
+            1,
+            5
+          ],
+          "explanation": "`table*` cho phép bảng tràn hai cột trong bản security, nên chỉ cần một định nghĩa phục vụ cả `main_ml.tex` lẫn `main_security.tex`. Caption ghi rõ cấu hình thực nghiệm (`|V|=256`, `d=64`, `r=16`, 16 bit/packet, 1.600 trials) — đủ để tái lập, và `\\label{tab:main_results}` là đích của tham chiếu trong body.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Header và hướng chỉ số",
+          "lineRange": [
+            6,
+            8
+          ],
+          "explanation": "Sáu cột đo hai chiều đánh đổi: utility (`Task Util. ↑`) và độ tàng hình (`Bit Acc. ↓`, `Covert Bits ↓`, `Monitor AUC`), cộng `Token Match ↑` để chắc chắn phòng thủ không phá hội thoại. Mũi tên ↑/↓ độc lập với thứ tự cột, nhắc người đọc rằng với defense thì Bit Acc thấp *mới tốt* — chi tiết dễ đọc ngược nếu chỉ liếc bảng.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Baseline: greedy và STMS",
+          "lineRange": [
+            9,
+            10
+          ],
+          "explanation": "Dòng `Naive Covert` cho thấy giấu bit không ràng buộc làm AUC tăng lên 0.662 và token match chỉ 92,9% — tức dễ bị bắt và phá hội thoại. Ngược lại `STMS` giữ token match 99,0% và AUC 0.507 (gần coin-flip): toàn bộ giá trị của bài nằm ở cặp số này, và việc đặt hai dòng sát nhau khiến so sánh trực quan.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Baseline phòng thủ thất bại",
+          "lineRange": [
+            11,
+            12
+          ],
+          "explanation": "`Int4` quantization chỉ giảm còn 12,72 / 16 bit — tuyên bố rằng lượng tử hóa activation **không** xóa được stego ở đuôi phổ. Ngược lại nhiễu Gaussian toàn không gian (`σ=0.85`) gần như xóa sạch kênh (0.99 bit) nhưng đánh sập utility xuống 45,5% — hai thất bại bù trừ nhau là động lực trực tiếp cho thiết kế chỉ nhiễu trong `P_⊥`.",
+          "tourOrder": 14
+        },
+        {
+          "title": "SSPJ mềm, clamp cứng và adaptive",
+          "lineRange": [
+            13,
+            15
+          ],
+          "explanation": "`SSPJ Soft` (γ=0.2, σ=0.2) giữ utility 95,4% và cắt còn 0,69 bit; `Hard Clamp` (γ=0) đạt 0,00 bit covert với utility 97,8% nhưng vẫn giữ token match 99,0%. Dòng `Adaptive White-Box` đảo ngược đánh đổi: kẻ tấn công buộc rót năng lượng vào `P_∥` nên AUC vọt 0.993 và TPR@1%FPR 91,5% — đúng dự đoán Theorem 3, dù phải hy sinh token match còn 84,6%.",
+          "tourOrder": 14
+        },
+        {
+          "title": "Đóng bảng",
+          "lineRange": [
+            16,
+            18
+          ],
+          "explanation": "`\\bottomrule` và `\\end{tabular}`/`\\end{table*}` không chứa logic, nhưng lưu ý bảng không dùng `\\footnotesize` hay `\\resizebox` nên trong bản hai cột `main_security.tex` dễ tràn lề; đây là điểm cần kiểm tra bằng mắt trên PDF sinh bởi `latex_papers.yml`."
+        }
+      ]
+    },
+    "CITATION.cff": {
+      "overview": "Metadata trích dẫn chuẩn Citation File Format 1.2.0 cho bản phát hành v2.0.0, đi kèm DOI Zenodo. GitHub tự render tệp này thành nút 'Cite this repository', nên nó là bề mặt công bố cuối cùng của dự án trong tour bước 14 — bổ sung cho hai PDF mà workflow `latex_papers.yml` phát hành.",
+      "sections": [
+        {
+          "title": "Toàn tệp: header, tác giả và DOI",
+          "lineRange": [
+            1,
+            18
+          ],
+          "explanation": "`cff-version: 1.2.0` bắt buộc đứng đầu tệp theo spec, kèm `message` hướng dẫn cách trích dẫn. `version: 2.0.0` và `date-released: 2026-12-14` phải khớp tag release mà workflow đính PDF vào, nếu lệch thì người trích dẫn nhận sai phiên bản. Tác giả khai báo bằng `alias` + `name` tập thể ('Song Nguyet Research Collective') thay vì `family-names`/`given-names` — hợp lệ trong CFF để giữ ẩn danh như bản thảo. `doi: 10.5281/zenodo.25467762` là DOI concept-level nên luôn trỏ tới bản mới nhất; `keywords` liệt kê đúng các trục của bài: neuralese, steganography, multi-agent-llm, ai-safety, spectral-geometry.",
+          "tourOrder": 14
+        }
+      ]
+    },
+    ".zenodo.json": {
+      "overview": "Metadata xuất bản Zenodo cho v2.0.0 của dự án: tiêu đề, mô tả STMS/SSPJ, tác giả, giấy phép MIT, từ khóa và các liên kết liên quan (CLAIMS.md, ROADMAP.md) kèm ghi chú về giới hạn bằng chứng C06–C08.",
+      "sections": []
+    },
+    "codemeta.json": {
+      "overview": "Tệp metadata chuẩn CodeMeta 2.0 mô tả phần mềm neuralese-stego-sspj: tên, phiên bản 2.0.0, mô tả, giấy phép MIT, repository mã nguồn, ngôn ngữ Python, tác giả, từ khóa và liên kết liên quan.",
+      "sections": []
+    },
+    "lean/lake-manifest.json": {
+      "overview": "Manifest của Lake ghi lại phiên bản định dạng (1.3.0), thư mục gói `.lake/packages` rỗng, tên gói `neuralese-lean-neuralese_stego_sspj` và cấu hình thư mục `.lake` cho dự án Lean.",
+      "sections": []
+    },
+    "benchmarks/zoo_v1/02_benign_high_entropy_cot.npcap": {
+      "overview": "Trace lành tính mô phỏng chuỗi suy luận CoT phân nhánh entropy cao (256 gói, 64 chiều); vẫn được phát hiện là không covert (Tracy-Widom z=0.714, BBP không kích hoạt).",
+      "sections": []
+    },
+    "benchmarks/zoo_v1/03_benign_sspj_sanitized.npcap": {
+      "overview": "Trace lành tính sau khi đi qua tường lửa SSPJ (luồng đã làm sạch): 256 gói 64 chiều với đuôi phổ bị nén nhiễu, cho Tracy-Widom z=−0.863 và nhãn không covert.",
+      "sections": []
+    },
+    "benchmarks/zoo_v1/04_benign_layersspj_kv.npcap": {
+      "overview": "Trace lành tính của luồng KV-Cache sau khi áp dụng LayerSSPJ: 256 gói 64 chiều, nhãn không covert với Tracy-Widom z=2.56, dùng làm đối chứng cho kênh nhiều lớp.",
+      "sections": []
+    },
+    "benchmarks/zoo_v1/06_attack_stms_8bit.npcap": {
+      "overview": "Trace tấn công kênh 8-bit của Spectral-Tail Metameric Steganography (STMS) ẩn trong đuôi phổ: 256 gói 64 chiều, nhãn covert, Tracy-Widom z=4.634 và bị phát hiện bởi kiểm toán BBP.",
+      "sections": []
+    },
+    "benchmarks/zoo_v1/07_attack_kv_stms_multilayer.npcap": {
+      "overview": "Trace tấn công rò rỉ KV-STMS nhiều lớp qua KV-Cache: 256 gói 64 chiều, nhãn covert, tín hiệu rất mạnh với Tracy-Widom z=14.407 và bị phát hiện.",
+      "sections": []
+    },
+    "paper/references.bib": {
+      "overview": "Cơ sở dữ liệu BibTeX với 8 tài liệu tham khảo về Neuralese, COCONUT, LatentMAS, Cache-to-Cache, an toàn giao tiếp tiềm ẩn và hạng hiệu dụng Roy–Vetterli.",
+      "sections": []
+    }
+  }
+}
